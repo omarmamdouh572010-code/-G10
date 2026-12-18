@@ -13,6 +13,8 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { auth, googleProvider } from '../firebase';
+import { SUBJECT_BRANDS } from '../utils/subjects';
+import { SubjectLogoBadge } from './SubjectLogoBadge';
 import {
   evaluatePasswordStrength,
   hasValidationErrors,
@@ -440,8 +442,9 @@ export const AuthView: React.FC<AuthViewProps> = ({
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex flex-col">
-      {/* Crisp Architectural Top Bar (3 Zones, Flat 1px Rule) */}
-      <header className="border-b border-[var(--border)] bg-[var(--bg)] sticky top-0 z-30">
+      {/* Crisp Architectural Top Bar with STEM Chromatic Spectrum Ribbon */}
+      <header className="border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-xs sticky top-0 z-30">
+        <div className="h-1 w-full stem-spectrum-bar" aria-hidden="true" />
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
           <span className="font-display text-2xl font-bold tracking-tight text-[var(--ink)] whitespace-nowrap shrink-0">
             منصة STEM G10
@@ -487,8 +490,8 @@ export const AuthView: React.FC<AuthViewProps> = ({
         </div>
       </header>
 
-      {/* Asymmetric Editorial Split Main Area */}
-      <main className="flex-1">
+      {/* Asymmetric Vibrant Split Main Area */}
+      <main className="flex-1 stem-ambient-hero">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-0 items-start">
             {/* Primary Asymmetric Auth Column (7 Cols) */}
@@ -1116,7 +1119,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     <button
                       type="submit"
                       disabled={mode === 'login' ? isLoginSubmitDisabled : isSignUpSubmitDisabled}
-                      className="w-full py-3 px-5 mt-2 bg-[var(--ink)] hover:bg-[var(--accent)] hover:text-[#FDFCF9] disabled:bg-[var(--ink)]/30 disabled:cursor-not-allowed text-[var(--bg)] text-sm font-semibold rounded-[2px] transition-colors duration-150 flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full py-3 px-5 mt-2 bg-[var(--accent)] hover:bg-[#1D4ED8] disabled:bg-[var(--ink)]/25 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-lg shadow-xs transition-colors duration-150 flex items-center justify-center gap-2 cursor-pointer"
                     >
                       {submitting && <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.6} aria-hidden="true" />}
                       <span>{mode === 'login' ? 'متابعة' : 'إنشاء حساب'}</span>
@@ -1139,13 +1142,13 @@ export const AuthView: React.FC<AuthViewProps> = ({
               )}
             </section>
 
-            {/* Secondary Asymmetric Editorial Index Column (5 Cols, Flat Rules, Single Large Visual Anchor) */}
-            <aside className="lg:col-span-5 lg:pr-12 space-y-8">
+            {/* Secondary Asymmetric Vibrant STEM Index Column (5 Cols) */}
+            <aside className="lg:col-span-5 lg:pr-12 space-y-7">
               {/* Single Eye-Drawing Typographic Focal Anchor */}
-              <div className="border-b border-[var(--border)] pb-8 space-y-3">
+              <div className="border-b border-[var(--border)] pb-7 space-y-3">
                 <p className="text-xs font-semibold text-[var(--accent)]">منهج الصف الأول الثانوي · الفصل الدراسي الأول</p>
                 <div className="flex items-baseline gap-4">
-                  <span className="font-display text-7xl sm:text-8xl font-bold text-[var(--ink)] leading-none tabular-nums">
+                  <span className="font-display text-7xl sm:text-8xl font-bold text-[var(--accent)] leading-none tabular-nums">
                     828
                   </span>
                   <div className="space-y-0.5">
@@ -1153,29 +1156,29 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     <p className="text-xs text-[var(--ink-sec)] tabular-nums">في 13 مادة دراسية كاملة</p>
                   </div>
                 </div>
-                <p className="text-sm text-[var(--ink-sec)] leading-relaxed pt-2">
+                <p className="text-sm text-[var(--ink-sec)] leading-relaxed pt-1">
                   بنك امتحانات مقسّم إلى 4 مراحل لكل مادة مع الشرح الثنائي، تحدي قواعد اللغة الإنجليزية C1 (44 سؤالاً)، ولوحة المتصدرين.
                 </p>
               </div>
 
-              {/* Plain Flat Editorial Study Index */}
+              {/* Colorful Editorial Study Index */}
               <ol className="divide-y divide-[var(--border)]">
-                <li className="py-4 first:pt-0 space-y-1">
-                  <div className="text-xs font-mono text-[var(--accent)] font-semibold">01</div>
+                <li className="py-3.5 first:pt-0 space-y-1">
+                  <div className="text-xs font-mono font-bold text-[#2563EB] dark:text-[#60A5FA]">01</div>
                   <h2 className="text-lg font-bold text-[var(--ink)]">امتحانات مقسّمة إلى 4 مراحل</h2>
                   <p className="text-xs text-[var(--ink-sec)] leading-relaxed">
                     محاكاة لامتحان الفاينل بوقت محدد أو تدريب فوري مع شرح مفصل لكل سؤال.
                   </p>
                 </li>
-                <li className="py-4 space-y-1">
-                  <div className="text-xs font-mono text-[var(--accent)] font-semibold">02</div>
+                <li className="py-3.5 space-y-1">
+                  <div className="text-xs font-mono font-bold text-[#059669] dark:text-[#34D399]">02</div>
                   <h2 className="text-lg font-bold text-[var(--ink)]">الشرح الثنائي وخطة المذاكرة</h2>
                   <p className="text-xs text-[var(--ink-sec)] leading-relaxed">
                     ملخصات منظمة حسب نواتج التعلم (LOs) ومكتبة فيديوهات شاملة لكل درس.
                   </p>
                 </li>
-                <li className="py-4 space-y-1">
-                  <div className="text-xs font-mono text-[var(--accent)] font-semibold">03</div>
+                <li className="py-3.5 space-y-1">
+                  <div className="text-xs font-mono font-bold text-[#EA580C] dark:text-[#FB923C]">03</div>
                   <h2 className="text-lg font-bold text-[var(--ink)]">لوحة المتصدرين</h2>
                   <p className="text-xs text-[var(--ink-sec)] leading-relaxed">
                     تابع متوسط درجاتك وترتيبك بين الطلاب بعد كل امتحان تُنهيه داخل المنصة.
@@ -1183,22 +1186,33 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 </li>
               </ol>
 
-              {/* Real Subject Roster */}
-              <div className="border-t border-[var(--border)] pt-5 space-y-1.5">
-                <p className="text-xs font-semibold text-[var(--ink)]">المواد الدراسية</p>
-                <p className="text-xs text-[var(--ink-sec)] leading-relaxed font-mono" dir="ltr">
-                  Mathematics · Physics · Chemistry · Biology · Geology · Mechanics · Computer Science · English C1 · Français · Deutsch · Arabic · Social Studies · Islamic Studies
-                </p>
+              {/* Vibrant 13-Subject Bespoke Logo Showcase */}
+              <div className="border-t border-[var(--border)] pt-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold text-[var(--ink)]">المواد الدراسية (13 مادة)</p>
+                  <span className="text-[11px] font-mono text-[var(--ink-sec)]">STEM G10</span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2">
+                  {SUBJECT_BRANDS.map((subj) => (
+                    <div
+                      key={subj.id}
+                      className="flex items-center gap-2 p-2 rounded-lg bg-[var(--surface)] border border-[var(--border)]"
+                    >
+                      <SubjectLogoBadge subjectKey={subj.id} size="sm" />
+                      <span className="text-[11px] font-semibold text-[var(--ink)] truncate">{subj.nameAr}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </aside>
           </div>
         </div>
       </main>
 
-      <footer className="border-t border-[var(--border)] bg-[var(--bg)]">
+      <footer className="border-t border-[var(--border)] bg-[var(--surface)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--ink-sec)]">
           <span>منصة STEM G10 الدراسية · الصف الأول الثانوي</span>
-          <span>مدرسة ستيم العريش</span>
+          <span>تحت انشاء و تطوير عمر ممدوح و سيف الدين — مدرسة ستيم العريش</span>
         </div>
       </footer>
     </div>

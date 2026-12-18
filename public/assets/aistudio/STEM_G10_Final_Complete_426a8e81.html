@@ -26,47 +26,53 @@
   </script>
   <style>
     :root {
-      --bg: #F7F5F0;
-      --surface: #FDFCF9;
-      --subtle: #EFECE4;
-      --border: #D8D3C8;
-      --border-strong: #181816;
-      --ink: #181816;
-      --ink-secondary: #59564E;
-      --ink-muted: #7A766C;
-      --accent: #B8431B;
-      --accent-hover: #9A3614;
-      --accent-soft: rgba(184, 67, 27, 0.08);
-      --accent-border: rgba(184, 67, 27, 0.38);
-      --ok: #1E6B45;
-      --ok-soft: rgba(30, 107, 69, 0.09);
-      --ok-border: rgba(30, 107, 69, 0.42);
-      --err: #B42318;
-      --err-soft: rgba(180, 35, 24, 0.08);
-      --err-border: rgba(180, 35, 24, 0.42);
-      --backdrop: rgba(24, 24, 22, 0.52);
+      --bg: #F5F7FC;
+      --surface: #FFFFFF;
+      --subtle: #EAF0FA;
+      --border: #D5E0F2;
+      --border-strong: #0F172A;
+      --ink: #0F172A;
+      --ink-secondary: #475569;
+      --ink-muted: #64748B;
+      --accent: #2563EB;
+      --accent-hover: #1D4ED8;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --accent-border: rgba(37, 99, 235, 0.36);
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.10);
+      --ok-border: rgba(5, 150, 105, 0.38);
+      --err: #DC2626;
+      --err-soft: rgba(220, 38, 38, 0.09);
+      --err-border: rgba(220, 38, 38, 0.38);
+      --warm: #EA580C;
+      --rose: #E11D48;
+      --gold: #D97706;
+      --backdrop: rgba(15, 23, 42, 0.52);
     }
 
     body.dark-mode {
-      --bg: #151513;
-      --surface: #1D1C19;
-      --subtle: #262420;
-      --border: #36332D;
-      --border-strong: #F5F2EB;
-      --ink: #F5F2EB;
-      --ink-secondary: #C6C0B4;
-      --ink-muted: #969084;
-      --accent: #D9683F;
-      --accent-hover: #E57A52;
-      --accent-soft: rgba(217, 104, 63, 0.14);
-      --accent-border: rgba(217, 104, 63, 0.48);
-      --ok: #49B67F;
-      --ok-soft: rgba(73, 182, 127, 0.14);
-      --ok-border: rgba(73, 182, 127, 0.48);
-      --err: #E86B61;
-      --err-soft: rgba(232, 107, 97, 0.14);
-      --err-border: rgba(232, 107, 97, 0.48);
-      --backdrop: rgba(0, 0, 0, 0.72);
+      --bg: #0B1120;
+      --surface: #131C31;
+      --subtle: #1B2742;
+      --border: #273554;
+      --border-strong: #F8FAFC;
+      --ink: #F8FAFC;
+      --ink-secondary: #CBD5E1;
+      --ink-muted: #94A3B8;
+      --accent: #3B82F6;
+      --accent-hover: #60A5FA;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --accent-border: rgba(59, 130, 246, 0.45);
+      --ok: #34D399;
+      --ok-soft: rgba(52, 211, 153, 0.15);
+      --ok-border: rgba(52, 211, 153, 0.45);
+      --err: #F87171;
+      --err-soft: rgba(248, 113, 113, 0.15);
+      --err-border: rgba(248, 113, 113, 0.45);
+      --warm: #FB923C;
+      --rose: #FB7185;
+      --gold: #FBBF24;
+      --backdrop: rgba(2, 6, 23, 0.78);
     }
 
     html {
@@ -288,16 +294,100 @@
       color: var(--err) !important;
       border-color: var(--err-border) !important;
     }
+
+    /* Vibrant STEM Subject Branding & Card Life */
+    .stem-hero-canvas {
+      background-image:
+        radial-gradient(circle at 86% 14%, rgba(37, 99, 235, 0.11), transparent 44%),
+        radial-gradient(circle at 14% 28%, rgba(5, 150, 105, 0.10), transparent 40%),
+        radial-gradient(circle at 50% 92%, rgba(234, 88, 12, 0.08), transparent 42%);
+    }
+    body.dark-mode .stem-hero-canvas {
+      background-image:
+        radial-gradient(circle at 86% 14%, rgba(59, 130, 246, 0.18), transparent 46%),
+        radial-gradient(circle at 14% 28%, rgba(52, 211, 153, 0.15), transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(251, 146, 60, 0.13), transparent 44%);
+    }
+
+    .subj-themed {
+      --sc: var(--s-light);
+      --sc-bg: var(--s-bg-light);
+      --sc-bd: var(--s-bd-light);
+    }
+    body.dark-mode .subj-themed {
+      --sc: var(--s-dark);
+      --sc-bg: var(--s-bg-dark);
+      --sc-bd: var(--s-bd-dark);
+    }
+
+    .subj-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--sc);
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    body.dark-mode .subj-card {
+      box-shadow: 0 4px 16px rgba(2, 6, 23, 0.28);
+    }
+    .subj-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--sc-bd);
+      border-top-color: var(--sc);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+    body.dark-mode .subj-card:hover {
+      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.45);
+    }
+
+    .subj-logo-box {
+      color: var(--sc);
+      background-color: var(--sc-bg);
+      border: 1px solid var(--sc-bd);
+    }
+
+    .subj-cta-btn {
+      background-color: var(--s-light);
+      color: #FFFFFF;
+      border: 1px solid var(--s-light);
+      border-radius: 8px;
+      font-weight: 600;
+      transition: filter 0.16s ease, transform 0.14s ease;
+    }
+    .subj-cta-btn:hover {
+      filter: brightness(1.08);
+    }
+    .subj-stage-btn {
+      border-radius: 8px;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+    .subj-stage-btn:hover {
+      border-color: var(--sc);
+      background-color: var(--sc-bg);
+      color: var(--sc);
+    }
+    .c1-banner-vibrant {
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.07) 0%, rgba(234, 88, 12, 0.07) 52%, rgba(217, 119, 6, 0.07) 100%);
+      border: 1px solid rgba(225, 29, 72, 0.28);
+      border-top: 4px solid #E11D48;
+      border-radius: 14px;
+    }
+    body.dark-mode .c1-banner-vibrant {
+      background: linear-gradient(135deg, rgba(251, 113, 133, 0.13) 0%, rgba(251, 146, 60, 0.11) 52%, rgba(251, 191, 36, 0.10) 100%);
+      border-color: rgba(251, 113, 133, 0.34);
+      border-top-color: #FB7185;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-[#B8431B] selection:text-[#FDFCF9]">
+<body class="min-h-screen flex flex-col selection:bg-[#2563EB] selection:text-white">
 
   <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-40 ed-bg border-b ed-border">
+  <header class="sticky top-0 z-40 ed-surface border-b ed-border">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
       <button type="button" onclick="confirmGoHome()" class="flex items-center gap-3 text-right group">
-        <div class="w-9 h-9 border ed-border-strong ed-surface flex items-center justify-center shrink-0 transition group-hover:border-[#B8431B]">
-          <svg class="w-5 h-5 ed-ink group-hover:text-[#B8431B] transition" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition text-white" style="background:linear-gradient(135deg,#2563EB 0%,#0891B2 100%);">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
           </svg>
@@ -309,7 +399,7 @@
       </button>
 
       <!-- 4 Main Navigation Tabs -->
-      <nav id="main-tabs" aria-label="الأقسام الرئيسية" class="flex items-center gap-1 border ed-border ed-surface p-1 rounded-[2px] overflow-x-auto max-w-full"></nav>
+      <nav id="main-tabs" aria-label="الأقسام الرئيسية" class="flex items-center gap-1 border ed-border ed-bg p-1 rounded-xl overflow-x-auto max-w-full"></nav>
 
       <div id="header-actions" class="flex items-center gap-2"></div>
     </div>
@@ -5987,6 +6077,114 @@
       return SUBJECT_CODES[subjId] || String(subjId || 'ST').slice(0, 2).toUpperCase();
     }
 
+    const SUBJECT_VISUALS = {
+      biology: {
+        light: '#059669', dark: '#34D399',
+        bgLight: 'rgba(5, 150, 105, 0.12)', bgDark: 'rgba(52, 211, 153, 0.18)',
+        bdLight: 'rgba(5, 150, 105, 0.36)', bdDark: 'rgba(52, 211, 153, 0.44)',
+        svg: '<path d="M8 3c0 4.2 8 4.8 8 9s-8 4.8-8 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M16 3c0 4.2-8 4.8-8 9s8 4.8 8 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.65"/><line x1="9" y1="6.5" x2="15" y2="6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="9.5" y1="12" x2="14.5" y2="12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="17.5" x2="15" y2="17.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="19" cy="6" r="2.2" fill="currentColor" opacity="0.28"/><path d="M18 7c1.6-2.2 3.5-2.5 3.5-2.5S21.2 7 19 8.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+      },
+      chemistry: {
+        light: '#0891B2', dark: '#22D3EE',
+        bgLight: 'rgba(8, 145, 178, 0.12)', bgDark: 'rgba(34, 211, 238, 0.18)',
+        bdLight: 'rgba(8, 145, 178, 0.36)', bdDark: 'rgba(34, 211, 238, 0.44)',
+        svg: '<path d="M9 3h6M10 3v5.4L5.2 17.6A2.2 2.2 0 007.1 21h9.8a2.2 2.2 0 001.9-3.4L14 8.4V3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M7.3 15h9.4l1.5 2.8a1.4 1.4 0 01-1.2 2.2H7a1.4 1.4 0 01-1.2-2.2L7.3 15z" fill="currentColor" opacity="0.24"/><circle cx="10.5" cy="17.5" r="1.1" fill="currentColor"/><circle cx="14.2" cy="16.2" r="0.9" fill="currentColor"/><circle cx="12.5" cy="12.5" r="0.9" fill="currentColor" opacity="0.75"/>'
+      },
+      geology: {
+        light: '#D97706', dark: '#FBBF24',
+        bgLight: 'rgba(217, 119, 6, 0.12)', bgDark: 'rgba(251, 191, 36, 0.18)',
+        bdLight: 'rgba(217, 119, 6, 0.36)', bdDark: 'rgba(251, 191, 36, 0.44)',
+        svg: '<path d="M3 18.5L9.5 7l4.5 7 2.8-3.8L21 18.5H3z" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M6.5 14.5c2.5 1 4.5-1 7 0s3.8 1 5.5 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.8"/><path d="M16 4l2 2-2 2-2-2 2-2z" fill="currentColor" opacity="0.85"/>'
+      },
+      math: {
+        light: '#2563EB', dark: '#60A5FA',
+        bgLight: 'rgba(37, 99, 235, 0.12)', bgDark: 'rgba(96, 165, 250, 0.18)',
+        bdLight: 'rgba(37, 99, 235, 0.36)', bdDark: 'rgba(96, 165, 250, 0.44)',
+        svg: '<rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="currentColor" opacity="0.14" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 9.5h9M10 9.5v6.5c0 .9-.4 1.5-1.2 1.8M14.5 9.5v5.6c0 1.2.6 1.7 1.6 1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="17" cy="6.8" r="1" fill="currentColor"/>'
+      },
+      mechanics: {
+        light: '#EA580C', dark: '#FB923C',
+        bgLight: 'rgba(234, 88, 12, 0.12)', bgDark: 'rgba(251, 146, 60, 0.18)',
+        bdLight: 'rgba(234, 88, 12, 0.36)', bdDark: 'rgba(251, 146, 60, 0.44)',
+        svg: '<circle cx="10.5" cy="13.5" r="3.2" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 7.5v1.6m0 8.8v1.6M4.5 13.5h1.6m8.8 0h1.6M6.3 9.3l1.1 1.1m6.2 6.2l1.1 1.1m0-8.4l-1.1 1.1m-6.2 6.2l-1.1 1.1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M15 4.5h5v5m0-5l-5.5 5.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+      },
+      physics: {
+        light: '#4F46E5', dark: '#818CF8',
+        bgLight: 'rgba(79, 70, 229, 0.12)', bgDark: 'rgba(129, 140, 248, 0.18)',
+        bdLight: 'rgba(79, 70, 229, 0.36)', bdDark: 'rgba(129, 140, 248, 0.44)',
+        svg: '<ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(30 12 12)" stroke="currentColor" stroke-width="1.7" fill="none"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-30 12 12)" stroke="currentColor" stroke-width="1.7" fill="none"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(90 12 12)" stroke="currentColor" stroke-width="1.5" fill="none" opacity="0.65"/><circle cx="12" cy="12" r="2.3" fill="currentColor"/>'
+      },
+      english: {
+        light: '#E11D48', dark: '#FB7185',
+        bgLight: 'rgba(225, 29, 72, 0.12)', bgDark: 'rgba(251, 113, 133, 0.18)',
+        bdLight: 'rgba(225, 29, 72, 0.36)', bdDark: 'rgba(251, 113, 133, 0.44)',
+        svg: '<path d="M12 3l4.5 7.5-2.5 4.5h-4l-2.5-4.5L12 3z" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><line x1="12" y1="3" x2="12" y2="10.5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="11.2" r="1.2" fill="currentColor"/><path d="M5 19.5c2.2-1.2 4.6-1.2 7 0 2.4-1.2 4.8-1.2 7 0" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/>'
+      },
+      french: {
+        light: '#0284C7', dark: '#38BDF8',
+        bgLight: 'rgba(2, 132, 199, 0.12)', bgDark: 'rgba(56, 189, 248, 0.18)',
+        bdLight: 'rgba(2, 132, 199, 0.36)', bdDark: 'rgba(56, 189, 248, 0.44)',
+        svg: '<path d="M12 3v3m-1.5 0h3l1.3 6.5L18.5 20H15a3 3 0 00-6 0H5.5l3.7-7.5L10.5 6z" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><line x1="8.2" y1="12.5" x2="15.8" y2="12.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><line x1="6.8" y1="16.2" x2="17.2" y2="16.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
+      },
+      german: {
+        light: '#CA8A04', dark: '#FACC15',
+        bgLight: 'rgba(202, 138, 4, 0.13)', bgDark: 'rgba(250, 204, 21, 0.18)',
+        bdLight: 'rgba(202, 138, 4, 0.38)', bdDark: 'rgba(250, 204, 21, 0.44)',
+        svg: '<path d="M4 9h16M5.5 6.5h13M9.5 4h5v2.5h-5V4z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="currentColor" opacity="0.22"/><path d="M6 9v10.5M10 9v10.5M14 9v10.5M18 9v10.5M3.5 19.5h17" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>'
+      },
+      cs: {
+        light: '#7C3AED', dark: '#A78BFA',
+        bgLight: 'rgba(124, 58, 237, 0.12)', bgDark: 'rgba(167, 139, 250, 0.18)',
+        bdLight: 'rgba(124, 58, 237, 0.36)', bdDark: 'rgba(167, 139, 250, 0.44)',
+        svg: '<rect x="6" y="6" width="12" height="12" rx="2.2" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 10L7.8 12l1.7 2M14.5 10l1.7 2-1.7 2M12.6 9.5l-1.2 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'
+      },
+      social: {
+        light: '#DC2626', dark: '#F87171',
+        bgLight: 'rgba(220, 38, 38, 0.12)', bgDark: 'rgba(248, 113, 113, 0.18)',
+        bdLight: 'rgba(220, 38, 38, 0.36)', bdDark: 'rgba(248, 113, 113, 0.44)',
+        svg: '<circle cx="12" cy="12" r="8.5" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="1.85"/><ellipse cx="12" cy="12" rx="3.8" ry="8.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M4.2 9h15.6M4.2 15h15.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'
+      },
+      arabic: {
+        light: '#C026D3', dark: '#E879F9',
+        bgLight: 'rgba(192, 38, 211, 0.12)', bgDark: 'rgba(232, 121, 249, 0.18)',
+        bdLight: 'rgba(192, 38, 211, 0.36)', bdDark: 'rgba(232, 121, 249, 0.44)',
+        svg: '<path d="M19.5 4.5c-4.5 1-8.5 4.2-11.2 9.2l-1.8 4.8 4.8-1.8c5-2.7 8.2-6.7 9.2-11.2z" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 11l-6.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4 20.5c3.2-1.4 6.8-.5 10.5-.2 2.2.2 4.1-.4 5.5-1.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/>'
+      },
+      islamic: {
+        light: '#0D9488', dark: '#2DD4BF',
+        bgLight: 'rgba(13, 148, 136, 0.12)', bgDark: 'rgba(45, 212, 191, 0.18)',
+        bdLight: 'rgba(13, 148, 136, 0.36)', bdDark: 'rgba(45, 212, 191, 0.44)',
+        svg: '<rect x="6.5" y="6.5" width="11" height="11" fill="currentColor" opacity="0.18" stroke="currentColor" stroke-width="1.65"/><rect x="6.5" y="6.5" width="11" height="11" transform="rotate(45 12 12)" fill="currentColor" opacity="0.14" stroke="currentColor" stroke-width="1.65"/><path d="M13.6 9.6a3 3 0 100 4.8 2.4 2.4 0 110-4.8z" fill="currentColor"/>'
+      }
+    };
+    SUBJECT_VISUALS.earth = SUBJECT_VISUALS.geology;
+
+    function getSubjectVisual(subjId) {
+      return SUBJECT_VISUALS[subjId] || SUBJECT_VISUALS.math;
+    }
+
+    function getSubjectStyleVars(subjId) {
+      const v = getSubjectVisual(subjId);
+      return `--s-light:${v.light};--s-dark:${v.dark};--s-bg-light:${v.bgLight};--s-bg-dark:${v.bgDark};--s-bd-light:${v.bdLight};--s-bd-dark:${v.bdDark};`;
+    }
+
+    function renderSubjectLogo(subjId, size = 'lg') {
+      const v = getSubjectVisual(subjId);
+      const dims =
+        size === 'xs'
+          ? { box: 'w-5 h-5 rounded-md', svg: 'w-3.5 h-3.5' }
+          : size === 'sm'
+            ? { box: 'w-9 h-9 rounded-lg', svg: 'w-5 h-5' }
+            : size === 'md'
+              ? { box: 'w-11 h-11 rounded-xl', svg: 'w-6 h-6' }
+              : { box: 'w-12 h-12 rounded-xl', svg: 'w-7 h-7' };
+      return `
+        <span class="subj-themed subj-logo-box inline-flex items-center justify-center shrink-0 ${dims.box}" style="${getSubjectStyleVars(subjId)}" aria-hidden="true">
+          <svg class="${dims.svg}" viewBox="0 0 24 24" fill="none">${v.svg}</svg>
+        </span>
+      `;
+    }
+
     const UI_ICONS = {
       exams: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>',
       notes: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>',
@@ -6895,7 +7093,7 @@
         tabsEl.innerHTML = tabs.map(t => {
           const active = state.activeTab === t.id;
           return `
-            <button type="button" onclick="switchTab('${t.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] text-xs sm:text-sm font-semibold whitespace-nowrap transition ${active ? 'bg-[#181816] text-[#F7F5F0]' : 'ed-sec hover:text-[#B8431B]'}" ${active ? 'style="background-color:var(--ink);color:var(--bg);"' : ''}>
+            <button type="button" onclick="switchTab('${t.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition ${active ? 'text-white shadow-xs' : 'ed-sec hover:text-[var(--accent)]'}" ${active ? 'style="background-color:var(--accent);color:#FFFFFF;"' : ''}>
               ${t.icon}
               <span>${t.label}</span>
             </button>
@@ -6942,14 +7140,14 @@
       const totalQuestions = SUBJECTS.reduce((acc, s) => acc + s.questions.length, 0);
 
       return `
-        <div class="fade-in space-y-12">
-          <!-- Asymmetric Editorial Hero -->
-          <section class="border-b ed-border pb-10">
+        <div class="fade-in space-y-10">
+          <!-- Vibrant Editorial Hero -->
+          <section class="stem-hero-canvas ed-surface border ed-border rounded-2xl p-6 sm:p-8 lg:p-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
               <!-- Lead Narrative & Mode Switcher (7 cols) -->
               <div class="lg:col-span-7 space-y-6">
                 <div class="space-y-3">
-                  <p class="text-xs font-semibold tracking-wide ed-accent">
+                  <p class="text-xs font-bold tracking-wide ed-accent">
                     المنصة الموحدة · الصف الأول الثانوي STEM · الفصل الدراسي الأول
                   </p>
                   <h2 class="text-3xl sm:text-5xl font-bold ed-ink leading-[1.18]">
@@ -6964,18 +7162,18 @@
                 </div>
 
                 <!-- Mode Selector -->
-                <div class="pt-2">
+                <div class="pt-1">
                   <div class="text-xs font-semibold ed-muted mb-2.5">اختر نظام أداء الامتحان قبل البدء</div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-px bg-[var(--border)] border ed-border">
-                    <button type="button" onclick="setMode('final')" class="p-4 text-right transition flex items-start gap-3 ${state.mode === 'final' ? 'ed-surface' : 'ed-bg hover:bg-[var(--subtle)]'}" ${state.mode === 'final' ? 'style="border-top:3px solid var(--accent);"' : 'style="border-top:3px solid transparent;"'}>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button type="button" onclick="setMode('final')" class="p-4 rounded-xl border text-right transition flex items-start gap-3 ${state.mode === 'final' ? 'ed-surface' : 'ed-bg hover:bg-[var(--subtle)]'}" style="${state.mode === 'final' ? 'border-color:var(--accent);border-top:3px solid var(--accent);background-color:var(--accent-soft);' : 'border-color:var(--border);'}">
                       <span class="mt-0.5 ${state.mode === 'final' ? 'ed-accent' : 'ed-muted'}">${UI_ICONS.clock}</span>
                       <div>
                         <div class="text-sm font-bold ed-ink">محاكاة الفاينل (Final Exam)</div>
                         <div class="text-xs ed-sec mt-0.5">65 دقيقة · خريطة أسئلة · مراجعة كاملة بعد التسليم</div>
                       </div>
                     </button>
-                    <button type="button" onclick="setMode('training')" class="p-4 text-right transition flex items-start gap-3 ${state.mode === 'training' ? 'ed-surface' : 'ed-bg hover:bg-[var(--subtle)]'}" ${state.mode === 'training' ? 'style="border-top:3px solid var(--accent);"' : 'style="border-top:3px solid transparent;"'}>
-                      <span class="mt-0.5 ${state.mode === 'training' ? 'ed-accent' : 'ed-muted'}">${UI_ICONS.bookOpen}</span>
+                    <button type="button" onclick="setMode('training')" class="p-4 rounded-xl border text-right transition flex items-start gap-3 ${state.mode === 'training' ? 'ed-surface' : 'ed-bg hover:bg-[var(--subtle)]'}" style="${state.mode === 'training' ? 'border-color:var(--ok);border-top:3px solid var(--ok);background-color:var(--ok-soft);' : 'border-color:var(--border);'}">
+                      <span class="mt-0.5 ${state.mode === 'training' ? 'ed-ok' : 'ed-muted'}">${UI_ICONS.bookOpen}</span>
                       <div>
                         <div class="text-sm font-bold ed-ink">وضع التدريب الفوري (Practice)</div>
                         <div class="text-xs ed-sec mt-0.5">تصحيح فوري وشرح تفصيلي بعد كل سؤال مباشرة</div>
@@ -6985,23 +7183,23 @@
                 </div>
               </div>
 
-              <!-- Dominant Typographic Focal Point (5 cols) -->
+              <!-- Dominant Colorful Typographic Focal Point (5 cols) -->
               <div class="lg:col-span-5 lg:border-r ed-border lg:pr-10 space-y-6">
                 <div>
-                  <div class="font-display text-7xl sm:text-8xl font-bold ed-ink leading-none tracking-tight">${totalQuestions}</div>
+                  <div class="font-display text-7xl sm:text-8xl font-bold leading-none tracking-tight" style="color:var(--accent);">${totalQuestions}</div>
                   <div class="text-sm font-semibold ed-sec mt-2">سؤالاً مصنفاً حسب نواتج التعلم (LOs)</div>
                 </div>
                 <div class="border-t ed-border pt-4 grid grid-cols-3 gap-4">
                   <div>
-                    <div class="font-code text-lg font-semibold ed-ink">4</div>
+                    <div class="font-code text-xl font-bold" style="color:var(--ok);">4</div>
                     <div class="text-xs ed-muted mt-0.5">مراحل / مادة</div>
                   </div>
                   <div class="border-r ed-border pr-3">
-                    <div class="font-code text-lg font-semibold ed-ink">65m</div>
+                    <div class="font-code text-xl font-bold" style="color:var(--warm);">65m</div>
                     <div class="text-xs ed-muted mt-0.5">زمن الفاينل</div>
                   </div>
                   <div class="border-r ed-border pr-3">
-                    <div class="font-code text-lg font-semibold ed-accent">A–D</div>
+                    <div class="font-code text-xl font-bold" style="color:var(--rose);">A–D</div>
                     <div class="text-xs ed-muted mt-0.5">توزيع متوازن</div>
                   </div>
                 </div>
@@ -7010,54 +7208,58 @@
           </section>
 
           <!-- Featured Top Student C1 Grammar & Rewrites Challenge Strip -->
-          <section class="ed-surface border ed-border p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5" style="border-right:4px solid var(--accent);">
-            <div class="space-y-1.5">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="ed-tag ed-tag-accent font-code uppercase">Top Student / C1 Challenge</span>
-                <span class="font-code text-xs font-semibold ed-ink">44 درجة</span>
+          <section class="c1-banner-vibrant p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+            <div class="flex items-start gap-4">
+              ${renderSubjectLogo('english', 'md')}
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-code font-bold">
+                  <span style="color:var(--rose);">Top Student / C1 Challenge</span>
+                  <span class="ed-muted">·</span>
+                  <span style="color:var(--gold);">44 درجة</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-bold ed-ink">تحدي القواعد المتقدم (Unit 1: 30 MCQs + 14 Rewrites)</h3>
+                <p class="text-xs sm:text-sm ed-sec">يشمل أسئلة Inversion وCausative وCleft Sentences وUsed to/Would بالإضافة إلى 14 سؤال إعادة كتابة بالتصحيح التلقائي.</p>
               </div>
-              <h3 class="text-xl sm:text-2xl font-bold ed-ink">تحدي القواعد المتقدم (Unit 1: 30 MCQs + 14 Rewrites)</h3>
-              <p class="text-xs sm:text-sm ed-sec">يشمل أسئلة Inversion وCausative وCleft Sentences وUsed to/Would بالإضافة إلى 14 سؤال إعادة كتابة بالتصحيح التلقائي.</p>
             </div>
-            <button type="button" onclick="startGrammarChallenge()" class="ed-btn-primary px-5 py-3 text-xs sm:text-sm shrink-0 w-full md:w-auto inline-flex items-center justify-center gap-2">
+            <button type="button" onclick="startGrammarChallenge()" class="px-5 py-3 text-xs sm:text-sm font-bold text-white rounded-xl shrink-0 w-full md:w-auto inline-flex items-center justify-center gap-2 transition hover:brightness-110" style="background:linear-gradient(135deg,#E11D48 0%,#EA580C 100%);">
               <span>ابدأ تحدي القواعد</span>
               ${UI_ICONS.arrowLeft}
             </button>
           </section>
 
-          <!-- Subjects Architectural Directory Grid -->
-          <section class="space-y-5">
+          <!-- Vibrant Subjects Directory Grid with 13 Bespoke Logos -->
+          <section class="space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b ed-border">
               <div>
-                <p class="text-xs font-semibold ed-accent">فهرس المواد الدراسية</p>
+                <p class="text-xs font-bold ed-accent">فهرس المواد الدراسية</p>
                 <h3 class="text-2xl sm:text-3xl font-bold ed-ink mt-0.5">اختر المادة للبدء (${totalSubjects} مادة)</h3>
               </div>
               <span class="text-xs ed-muted">تُحفظ أعلى درجة محلياً وتُسجل نتائج الامتحانات تلقائياً في لوحة المتصدرين</span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--border)] border ed-border">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               ${SUBJECTS.map((subj, sIdx) => {
                 const best = bestScores[subj.id];
                 const pastCount = subj.questions.filter(q => q.isPastExam).length;
                 const midtermCount = subj.questions.filter(q => q.isMidterm).length;
                 const perStage = Math.ceil(subj.questions.length / 4);
-                const code = getSubjectCode(subj.id);
                 const indexNum = String(sIdx + 1).padStart(2, '0');
+                const styleVars = getSubjectStyleVars(subj.id);
                 return `
-                  <article class="ed-surface p-5 sm:p-6 flex flex-col justify-between gap-5">
+                  <article class="subj-themed subj-card p-5 sm:p-6 flex flex-col justify-between gap-5" style="${styleVars}">
                     <div class="space-y-4">
-                      <!-- Subject Top Row -->
+                      <!-- Subject Top Row: Bespoke SVG Logo + Metadata -->
                       <div class="flex items-start justify-between gap-3">
-                        <div class="flex items-center gap-2.5">
-                          <span class="inline-flex items-center justify-center w-9 h-9 border ed-border-strong font-code text-xs font-semibold ed-ink shrink-0">
-                            ${code}
-                          </span>
-                          <span class="font-code text-xs ed-muted">${indexNum}</span>
+                        <div class="flex items-center gap-3">
+                          ${renderSubjectLogo(subj.id, 'lg')}
+                          <div class="leading-tight">
+                            <span class="font-code text-[11px] font-bold" style="color:var(--sc);">${getSubjectCode(subj.id)} · ${indexNum}</span>
+                            <div class="text-[11px] ed-muted mt-0.5 font-code">${subj.loRange}</div>
+                          </div>
                         </div>
-                        <div class="flex flex-col items-end gap-1">
-                          <span class="ed-tag font-code">${subj.loRange}</span>
+                        <div class="text-left">
                           ${best !== undefined ? `
-                            <span class="text-xs font-semibold ed-ok font-code">أعلى درجة: ${best}%</span>
+                            <span class="text-xs font-bold ed-ok font-code">أعلى درجة: ${best}%</span>
                           ` : `
                             <span class="text-[11px] ed-muted">لم يُمتحن بعد</span>
                           `}
@@ -7076,15 +7278,15 @@
                       <!-- Hairline Metrics Strip -->
                       <div class="grid grid-cols-3 border-y ed-border py-2.5 text-center">
                         <div>
-                          <div class="font-code text-sm font-semibold ed-ink">${subj.questions.length}</div>
+                          <div class="font-code text-sm font-bold ed-ink">${subj.questions.length}</div>
                           <div class="text-[11px] ed-muted">سؤالاً</div>
                         </div>
                         <div class="border-r ed-border">
-                          <div class="font-code text-sm font-semibold ed-accent">4 × ${perStage}</div>
+                          <div class="font-code text-sm font-bold" style="color:var(--sc);">4 × ${perStage}</div>
                           <div class="text-[11px] ed-muted">مراحل</div>
                         </div>
                         <div class="border-r ed-border">
-                          <div class="font-code text-sm font-semibold ed-ink">65 د</div>
+                          <div class="font-code text-sm font-bold ed-ink">65 د</div>
                           <div class="text-[11px] ed-muted">زمن الفاينل</div>
                         </div>
                       </div>
@@ -7099,7 +7301,7 @@
                           ${[1, 2, 3, 4].map(st => {
                             const stBest = bestScores[`${subj.id}_stage_${st}`];
                             return `
-                              <button type="button" onclick="startSubjectExam('${subj.id}', null, 'all', ${st})" class="py-1.5 px-1 rounded-[2px] border text-center transition ${stBest !== undefined ? 'ed-tag-ok' : 'ed-subtle ed-border hover:border-[var(--ink)] ed-ink'}">
+                              <button type="button" onclick="startSubjectExam('${subj.id}', null, 'all', ${st})" class="subj-stage-btn py-1.5 px-1 border text-center ${stBest !== undefined ? 'ed-tag-ok' : 'ed-subtle ed-border ed-ink'}">
                                 <div class="text-[11px] font-bold">م ${st}</div>
                                 <div class="text-[10px] font-code opacity-85">${stBest !== undefined ? stBest + '%' : perStage + ' س'}</div>
                               </button>
@@ -7110,41 +7312,41 @@
                     </div>
 
                     <!-- Actions -->
-                    <div class="flex flex-col gap-2 pt-2 border-t ed-border">
+                    <div class="flex flex-col gap-2 pt-3 border-t ed-border">
                       <div class="flex gap-2">
-                        <button type="button" onclick="startSubjectExam('${subj.id}')" class="ed-btn-primary flex-1 py-2.5 px-3 text-xs sm:text-sm inline-flex items-center justify-center gap-1.5">
+                        <button type="button" onclick="startSubjectExam('${subj.id}')" class="subj-cta-btn flex-1 py-2.5 px-3 text-xs sm:text-sm inline-flex items-center justify-center gap-1.5">
                           <span>امتحان كامل</span>
                           ${UI_ICONS.arrowLeft}
                         </button>
-                        <button type="button" onclick="openLoFilter('${subj.id}')" title="تصفية حسب ناتج التعلم" class="ed-btn-secondary px-3 py-2.5 text-xs">
+                        <button type="button" onclick="openLoFilter('${subj.id}')" title="تصفية حسب ناتج التعلم" class="ed-btn-secondary rounded-lg px-3 py-2.5 text-xs">
                           تصفية LO
                         </button>
-                        <button type="button" onclick="state.activeTab='notes'; selectNotesSubject('${subj.id}')" title="الشرح المكتوب للمادة" aria-label="الشرح المكتوب" class="ed-btn-secondary px-2.5 py-2.5 inline-flex items-center justify-center">
+                        <button type="button" onclick="state.activeTab='notes'; selectNotesSubject('${subj.id}')" title="الشرح المكتوب للمادة" aria-label="الشرح المكتوب" class="ed-btn-secondary rounded-lg px-2.5 py-2.5 inline-flex items-center justify-center">
                           ${UI_ICONS.notes}
                         </button>
                       </div>
                       <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="startSubjectExam('${subj.id}', null, 'past')" class="ed-btn-secondary py-1.5 px-2 text-[11px]">
+                        <button type="button" onclick="startSubjectExam('${subj.id}', null, 'past')" class="ed-btn-secondary rounded-lg py-1.5 px-2 text-[11px]">
                           امتحانات سابقة (${pastCount})
                         </button>
-                        <button type="button" onclick="startSubjectExam('${subj.id}', null, 'midterm')" class="ed-btn-secondary py-1.5 px-2 text-[11px]">
+                        <button type="button" onclick="startSubjectExam('${subj.id}', null, 'midterm')" class="ed-btn-secondary rounded-lg py-1.5 px-2 text-[11px]">
                           ميد ترم (${midtermCount})
                         </button>
                       </div>
                       ${subj.id === 'english' ? `
                         <div class="grid grid-cols-2 gap-2 pt-2 border-t ed-border">
-                          <button type="button" onclick="startSubjectExam('english', null, 'tenses')" class="ed-btn-secondary py-1.5 px-2 text-[11px] font-code">
+                          <button type="button" onclick="startSubjectExam('english', null, 'tenses')" class="ed-btn-secondary rounded-lg py-1.5 px-2 text-[11px] font-code">
                             Tenses (${ENGLISH_TENSES_QUESTIONS.length})
                           </button>
-                          <button type="button" onclick="startSubjectExam('english', null, 'reading')" class="ed-btn-secondary py-1.5 px-2 text-[11px] font-code">
+                          <button type="button" onclick="startSubjectExam('english', null, 'reading')" class="ed-btn-secondary rounded-lg py-1.5 px-2 text-[11px] font-code">
                             Reading (30)
                           </button>
                         </div>
                         <div class="flex gap-2">
-                          <button type="button" onclick="startSubjectExam('english', null, 'vocab')" class="ed-btn-secondary flex-1 py-1.5 px-2 text-[11px] font-code">
+                          <button type="button" onclick="startSubjectExam('english', null, 'vocab')" class="ed-btn-secondary rounded-lg flex-1 py-1.5 px-2 text-[11px] font-code">
                             Master Vocab (25/${ENGLISH_MASTER_VOCAB.length})
                           </button>
-                          <button type="button" onclick="openVocabModal()" title="استعراض قاموس الكلمات" class="ed-btn-outline-ink px-3 py-1.5 text-[11px]">
+                          <button type="button" onclick="openVocabModal()" title="استعراض قاموس الكلمات" class="ed-btn-outline-ink rounded-lg px-3 py-1.5 text-[11px]">
                             القاموس
                           </button>
                         </div>
@@ -7176,9 +7378,9 @@
         <div class="fade-in grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <!-- Main Question Area -->
           <div class="lg:col-span-8 space-y-6">
-            <div class="ed-surface border ed-border p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div class="subj-themed ed-surface border ed-border rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3" style="${getSubjectStyleVars(subj.id)}border-top:3px solid var(--sc);">
               <div class="flex items-center gap-3">
-                <span class="inline-flex items-center justify-center w-9 h-9 border ed-border-strong font-code text-xs font-semibold ed-ink shrink-0">${code}</span>
+                ${renderSubjectLogo(subj.id, 'md')}
                 <div>
                   <div class="text-sm sm:text-base font-bold ed-ink flex flex-wrap items-center gap-2">
                     <span>${subj.nameAr} (${subj.nameEn})</span>
@@ -7366,12 +7568,12 @@
 
       return `
         <div class="fade-in space-y-8">
-          <section class="ed-surface border ed-border p-6 sm:p-8">
+          <section class="subj-themed ed-surface border ed-border rounded-2xl p-6 sm:p-8" style="${getSubjectStyleVars(subj.id)}border-top:4px solid var(--sc);">
             <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-              <div class="md:col-span-8 space-y-2">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="ed-tag font-code">${code}</span>
-                  <span class="text-xs font-semibold ed-sec">
+              <div class="md:col-span-8 space-y-2.5">
+                <div class="flex flex-wrap items-center gap-3">
+                  ${renderSubjectLogo(subj.id, 'sm')}
+                  <span class="text-xs font-bold ed-sec">
                     نتيجة امتحان ${subj.nameAr} (${subj.nameEn})${state.stage !== null ? ` — المرحلة ${state.stage} من 4` : state.sourceFilter === 'tenses' ? ' — Tenses Tricks' : state.sourceFilter === 'vocab' ? ' — Master Vocab' : state.sourceFilter === 'reading' ? ' — Reading Comprehension' : ''}
                   </span>
                 </div>
@@ -7548,12 +7750,13 @@
               </div>
             </div>
 
-            <div class="flex flex-wrap gap-1.5">
+            <div class="flex flex-wrap gap-2">
               ${SUBJECTS.map(s => {
                 const active = s.id === subj.id;
+                const vis = getSubjectVisual(s.id);
                 return `
-                  <button type="button" onclick="selectNotesSubject('${s.id}')" class="px-3 py-1.5 rounded-[2px] text-xs font-semibold border transition inline-flex items-center gap-1.5 ${active ? '' : 'ed-bg ed-border ed-sec hover:border-[var(--ink)]'}" ${active ? 'style="background-color:var(--ink);color:var(--bg);border-color:var(--ink);"' : ''}>
-                    <span class="font-code text-[10px] opacity-75">${getSubjectCode(s.id)}</span>
+                  <button type="button" onclick="selectNotesSubject('${s.id}')" class="subj-themed px-3 py-1.5 rounded-xl text-xs font-semibold border transition inline-flex items-center gap-2 ${active ? 'text-white shadow-xs' : 'ed-bg ed-border ed-ink hover:border-[var(--sc)]'}" style="${getSubjectStyleVars(s.id)}${active ? `background-color:${vis.light};border-color:${vis.light};color:#FFFFFF;` : ''}">
+                    ${active ? `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">${vis.svg}</svg>` : renderSubjectLogo(s.id, 'xs')}
                     <span>${s.nameAr}</span>
                   </button>
                 `;
@@ -7784,24 +7987,25 @@
               if (visibleLOs.length === 0 && (q || state.checklistFilter === 'todo' || state.checklistFilter === 'done')) return '';
               const isCollapsed = !!state.checklist.collapsed[subj.id] && !q;
 
+              const chkSubjId = subj.examSubjId || subj.id;
               return `
-                <div class="ed-surface border ed-border overflow-hidden">
+                <div class="subj-themed ed-surface border ed-border rounded-2xl overflow-hidden" style="${getSubjectStyleVars(chkSubjId)}border-top:3px solid var(--sc);">
                   <div onclick="toggleChecklistCollapse('${subj.id}')" class="p-4 sm:p-5 cursor-pointer hover:bg-[var(--subtle)] transition space-y-3">
                     <div class="flex items-center justify-between gap-3">
                       <div class="flex items-center gap-3">
-                        <span class="inline-flex items-center justify-center w-8 h-8 border ed-border-strong font-code text-[11px] font-semibold ed-ink shrink-0">${getSubjectCode(subj.examSubjId || subj.id)}</span>
+                        ${renderSubjectLogo(chkSubjId, 'md')}
                         <div>
                           <div class="font-display text-xl font-bold ed-ink leading-tight">${subj.name}</div>
                           <div class="text-xs ed-muted font-code">${subj.en}</div>
                         </div>
                       </div>
                       <div class="flex items-center gap-2.5">
-                        <span class="ed-tag font-code ${subjDone === allLOs.length && allLOs.length > 0 ? 'ed-tag-ok' : ''}">${subjDone}/${allLOs.length} (${subjPct}%)</span>
+                        <span class="text-xs font-bold font-code ${subjDone === allLOs.length && allLOs.length > 0 ? 'ed-ok' : ''}" style="${subjDone === allLOs.length && allLOs.length > 0 ? '' : 'color:var(--sc);'}">${subjDone}/${allLOs.length} (${subjPct}%)</span>
                         <span class="ed-muted transition-transform ${isCollapsed ? 'rotate-90' : ''}">${UI_ICONS.chevronDown}</span>
                       </div>
                     </div>
-                    <div class="w-full h-1.5 ed-subtle overflow-hidden">
-                      <div class="h-full transition-all duration-300" style="width:${subjPct}%;background-color:${subjDone === allLOs.length && allLOs.length > 0 ? 'var(--ok)' : 'var(--accent)'};"></div>
+                    <div class="w-full h-2 rounded-full ed-subtle overflow-hidden">
+                      <div class="h-full rounded-full transition-all duration-300" style="width:${subjPct}%;background-color:${subjDone === allLOs.length && allLOs.length > 0 ? 'var(--ok)' : 'var(--sc)'};"></div>
                     </div>
                   </div>
 
@@ -7999,12 +8203,13 @@
               <input id="video-search-input" type="text" value="${(state.videoSearch || '').replace(/"/g, '&quot;')}" oninput="updateVideoSearch(this.value)" placeholder="ابحث عن فيديو أو LO..." class="ed-input w-full sm:w-64 px-4 py-2 text-xs sm:text-sm" />
             </div>
 
-            <div class="flex flex-wrap gap-1.5">
+            <div class="flex flex-wrap gap-2">
               ${SUBJECTS.map(s => {
                 const active = s.id === subj.id;
+                const vis = getSubjectVisual(s.id);
                 return `
-                  <button type="button" onclick="selectVideoSubject('${s.id}')" class="px-3 py-1.5 rounded-[2px] text-xs font-semibold border transition inline-flex items-center gap-1.5 ${active ? '' : 'ed-bg ed-border ed-sec hover:border-[var(--ink)]'}" ${active ? 'style="background-color:var(--ink);color:var(--bg);border-color:var(--ink);"' : ''}>
-                    <span class="font-code text-[10px] opacity-75">${getSubjectCode(s.id)}</span>
+                  <button type="button" onclick="selectVideoSubject('${s.id}')" class="subj-themed px-3 py-1.5 rounded-xl text-xs font-semibold border transition inline-flex items-center gap-2 ${active ? 'text-white shadow-xs' : 'ed-bg ed-border ed-ink hover:border-[var(--sc)]'}" style="${getSubjectStyleVars(s.id)}${active ? `background-color:${vis.light};border-color:${vis.light};color:#FFFFFF;` : ''}">
+                    ${active ? `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">${vis.svg}</svg>` : renderSubjectLogo(s.id, 'xs')}
                     <span>${s.nameAr}</span>
                   </button>
                 `;
@@ -8012,9 +8217,9 @@
             </div>
           </section>
 
-          <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--border)] border ed-border">
+          <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             ${allVideos.length === 0 ? `
-              <div class="col-span-full ed-surface p-8 text-center ed-sec text-sm">
+              <div class="col-span-full ed-surface border ed-border rounded-2xl p-8 text-center ed-sec text-sm">
                 لا توجد فيديوهات مطابقة للبحث حالياً. يمكنك إضافة رابط يوتيوب خاص بك من الأسفل.
               </div>
             ` : allVideos.map(v => {
@@ -8022,21 +8227,21 @@
               const safeTitle = (v.title || 'فيديو شرح').replace(/'/g, "\\'").replace(/"/g, '&quot;');
               const extUrl = v.url || (ytId ? `https://www.youtube.com/watch?v=${ytId}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(v.query || v.title || subj.nameEn)}`);
               return `
-                <article class="ed-surface flex flex-col justify-between">
+                <article class="subj-themed subj-card flex flex-col justify-between overflow-hidden" style="${getSubjectStyleVars(subj.id)}">
                   <div>
                     <div class="relative aspect-video ed-subtle border-b ed-border flex items-center justify-center overflow-hidden">
                       ${ytId ? `
                         <img src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="${safeTitle}" onerror="this.style.display='none'" class="w-full h-full object-cover" />
-                        <button type="button" onclick="openVideoPlayer('${ytId}', '${safeTitle}')" aria-label="تشغيل الفيديو" class="absolute inset-0 flex items-center justify-center bg-[#181816]/35 hover:bg-[#181816]/15 transition group">
-                          <span class="w-12 h-12 rounded-[2px] bg-[#181816] group-hover:bg-[#B8431B] text-[#FDFCF9] flex items-center justify-center transition">${UI_ICONS.play}</span>
+                        <button type="button" onclick="openVideoPlayer('${ytId}', '${safeTitle}')" aria-label="تشغيل الفيديو" class="absolute inset-0 flex items-center justify-center bg-[#0F172A]/35 hover:bg-[#0F172A]/15 transition group">
+                          <span class="w-12 h-12 rounded-xl text-white flex items-center justify-center transition shadow-md" style="background-color:var(--s-light);">${UI_ICONS.play}</span>
                         </button>
                       ` : `
-                        <div class="text-center p-5 space-y-2">
-                          <div class="inline-flex items-center justify-center w-12 h-12 border ed-border-strong font-code text-sm font-bold ed-ink">${getSubjectCode(subj.id)}</div>
+                        <div class="text-center p-5 space-y-2.5 flex flex-col items-center">
+                          ${renderSubjectLogo(subj.id, 'lg')}
                           <div class="text-xs font-semibold ed-sec">بحث YouTube مخصص للدرس</div>
                         </div>
                       `}
-                      ${v.lo ? `<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-[2px] text-[11px] font-code font-semibold ed-surface border ed-border ed-ink">${v.lo}</span>` : ''}
+                      ${v.lo ? `<span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-lg text-[11px] font-code font-bold ed-surface border ed-border ed-ink">${v.lo}</span>` : ''}
                     </div>
                     <div class="p-5 space-y-1.5">
                       <h3 class="text-base font-bold ed-ink leading-snug">${v.title || 'فيديو تعليمي'}</h3>

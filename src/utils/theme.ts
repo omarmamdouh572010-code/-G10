@@ -17,7 +17,7 @@ export function getNextTheme(current: AppTheme): AppTheme {
 }
 
 export function getThemeMetaColor(theme: AppTheme): string {
-  return theme === 'dark' ? '#151513' : '#F7F5F0';
+  return theme === 'dark' ? '#0B1120' : '#F5F7FC';
 }
 
 export function isThemeChangeMessage(data: unknown): data is ThemeChangeMessage {

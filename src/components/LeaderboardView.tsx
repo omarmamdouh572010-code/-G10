@@ -12,6 +12,7 @@ import {
   type ExamAttemptDto,
   type LeaderboardEntryDto,
 } from '../utils/sessionApi';
+import { SubjectLogoBadge } from './SubjectLogoBadge';
 
 /**
  * قائمة المواد المطابقة تماماً لأسماء المواد في منصة STEM G10
@@ -170,30 +171,29 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
         </div>
       </div>
 
-      {/* Flat Architectural 4-Column Summary Strip (1px Rules, Large Top-Rank Focal Anchor) */}
-      <section
-        aria-label="ملخص ترتيبك"
-        className="grid grid-cols-2 lg:grid-cols-4 border-y border-[var(--border)] divide-y lg:divide-y-0 lg:divide-x lg:divide-x-reverse divide-[var(--border)]"
-      >
-        <div className="py-5 px-4 sm:px-6 space-y-1">
+      {/* Vibrant 4-Column Summary Strip with Discipline Accents */}
+      <section aria-label="ملخص ترتيبك" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="p-5 rounded-xl bg-[var(--surface)] border border-[var(--border)] border-t-[3px] border-t-[#2563EB] dark:border-t-[#60A5FA] space-y-1">
           <p className="text-xs font-semibold text-[var(--ink-sec)]">ترتيبك الحالي</p>
-          <p className="font-display text-4xl font-bold text-[var(--ink)] tabular-nums">
+          <p className="font-display text-4xl font-bold text-[#2563EB] dark:text-[#60A5FA] tabular-nums">
             {myRow ? `#${myRow.rank}` : '—'}
           </p>
         </div>
-        <div className="py-5 px-4 sm:px-6 space-y-1">
+        <div className="p-5 rounded-xl bg-[var(--surface)] border border-[var(--border)] border-t-[3px] border-t-[#059669] dark:border-t-[#34D399] space-y-1">
           <p className="text-xs font-semibold text-[var(--ink-sec)]">متوسط درجاتك</p>
-          <p className="font-display text-4xl font-bold text-[var(--accent)] tabular-nums">
+          <p className="font-display text-4xl font-bold text-[#059669] dark:text-[#34D399] tabular-nums">
             {myRow ? `${myRow.averageScore.toFixed(1)}%` : '—'}
           </p>
         </div>
-        <div className="py-5 px-4 sm:px-6 space-y-1">
+        <div className="p-5 rounded-xl bg-[var(--surface)] border border-[var(--border)] border-t-[3px] border-t-[#EA580C] dark:border-t-[#FB923C] space-y-1">
           <p className="text-xs font-semibold text-[var(--ink-sec)]">امتحاناتك المكتملة</p>
-          <p className="font-display text-4xl font-bold text-[var(--ink)] tabular-nums">{myAttempts.length}</p>
+          <p className="font-display text-4xl font-bold text-[#EA580C] dark:text-[#FB923C] tabular-nums">
+            {myAttempts.length}
+          </p>
         </div>
-        <div className="py-5 px-4 sm:px-6 space-y-1">
+        <div className="p-5 rounded-xl bg-[var(--surface)] border border-[var(--border)] border-t-[3px] border-t-[#E11D48] dark:border-t-[#FB7185] space-y-1">
           <p className="text-xs font-semibold text-[var(--ink-sec)]">أعلى متوسط بالمنصة</p>
-          <p className="font-display text-4xl font-bold text-[var(--ink)] tabular-nums">
+          <p className="font-display text-4xl font-bold text-[#E11D48] dark:text-[#FB7185] tabular-nums">
             {topAverage !== null ? `${topAverage.toFixed(1)}%` : '—'}
           </p>
         </div>
@@ -266,15 +266,29 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                 <tbody className="divide-y divide-[var(--border)]">
                   {entries.map((entry) => {
                     const isMe = entry.userId === currentUserId;
+                    const rankClass =
+                      entry.rank === 1
+                        ? 'text-[#D97706] dark:text-[#FBBF24]'
+                        : entry.rank === 2
+                          ? 'text-[#0284C7] dark:text-[#38BDF8]'
+                          : entry.rank === 3
+                            ? 'text-[#EA580C] dark:text-[#FB923C]'
+                            : 'text-[var(--ink)]';
+                    const barClass =
+                      entry.rank === 1
+                        ? 'bg-[#D97706] dark:bg-[#FBBF24]'
+                        : entry.rank === 2
+                          ? 'bg-[#0284C7] dark:bg-[#38BDF8]'
+                          : entry.rank === 3
+                            ? 'bg-[#EA580C] dark:bg-[#FB923C]'
+                            : 'bg-[var(--accent)]';
                     return (
                       <tr
                         key={entry.userId}
-                        className={isMe ? 'bg-[var(--subtle)]/80' : 'hover:bg-[var(--subtle)]/40 transition-colors duration-150'}
+                        className={isMe ? 'bg-[var(--accent)]/8' : 'hover:bg-[var(--subtle)]/60 transition-colors duration-150'}
                       >
                         <td className="py-4 pl-4 font-mono font-bold tabular-nums">
-                          <span className={entry.rank === 1 ? 'text-[var(--accent)]' : 'text-[var(--ink)]'}>
-                            #{entry.rank}
-                          </span>
+                          <span className={rankClass}>#{entry.rank}</span>
                         </td>
                         <td className="py-4 px-4">
                           <div className="font-bold text-[var(--ink)]">
@@ -289,11 +303,11 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                               {entry.averageScore.toFixed(1)}%
                             </span>
                             <div
-                              className="flex-1 h-1.5 bg-[var(--border)] overflow-hidden min-w-[64px]"
+                              className="flex-1 h-2 rounded-full bg-[var(--subtle)] overflow-hidden min-w-[64px]"
                               aria-hidden="true"
                             >
                               <div
-                                className={`h-full ${entry.rank === 1 ? 'bg-[var(--accent)]' : 'bg-[var(--ink)]'}`}
+                                className={`h-full rounded-full ${barClass}`}
                                 style={{ width: `${Math.min(100, Math.max(0, entry.averageScore))}%` }}
                               />
                             </div>
@@ -302,7 +316,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                         <td className="py-4 px-4 text-center font-mono font-semibold text-[var(--ink-sec)] tabular-nums">
                           {entry.examsCount}
                         </td>
-                        <td className="py-4 pr-4 text-left font-mono font-semibold text-[var(--ink)] tabular-nums">
+                        <td className="py-4 pr-4 text-left font-mono font-semibold text-[#059669] dark:text-[#34D399] tabular-nums">
                           {entry.bestScore.toFixed(1)}%
                         </td>
                       </tr>
@@ -349,14 +363,17 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
               <ul className="divide-y divide-[var(--border)]">
                 {myAttempts.slice(0, 10).map((att) => (
                   <li key={att.id} className="py-3.5 flex items-center justify-between gap-3">
-                    <div className="min-w-0 space-y-0.5">
-                      <p className="text-sm font-bold text-[var(--ink)] truncate">{att.subject}</p>
-                      <p className="text-xs text-[var(--ink-sec)] truncate">
-                        {att.examLabel || 'امتحان المنصة'}
-                        {att.createdAt ? ` · ${formatAttemptDate(att.createdAt)}` : ''}
-                      </p>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <SubjectLogoBadge subjectKey={att.subject} size="sm" />
+                      <div className="min-w-0 space-y-0.5">
+                        <p className="text-sm font-bold text-[var(--ink)] truncate">{att.subject}</p>
+                        <p className="text-xs text-[var(--ink-sec)] truncate">
+                          {att.examLabel || 'امتحان المنصة'}
+                          {att.createdAt ? ` · ${formatAttemptDate(att.createdAt)}` : ''}
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-sm font-mono font-bold text-[var(--accent)] tabular-nums shrink-0">
+                    <span className="text-sm font-mono font-bold text-[#059669] dark:text-[#34D399] tabular-nums shrink-0">
                       {att.scorePercent.toFixed(1)}%
                     </span>
                   </li>

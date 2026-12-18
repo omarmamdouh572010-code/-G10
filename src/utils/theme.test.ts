@@ -20,8 +20,8 @@ test('normalizeTheme defaults safely to light and accepts dark', () => {
 test('getNextTheme toggles between light and dark and returns matching meta color', () => {
   assert.equal(getNextTheme('light'), 'dark');
   assert.equal(getNextTheme('dark'), 'light');
-  assert.equal(getThemeMetaColor('light'), '#F7F5F0');
-  assert.equal(getThemeMetaColor('dark'), '#151513');
+  assert.equal(getThemeMetaColor('light'), '#F5F7FC');
+  assert.equal(getThemeMetaColor('dark'), '#0B1120');
 });
 
 test('isThemeChangeMessage validates cross-frame theme sync payloads strictly', () => {

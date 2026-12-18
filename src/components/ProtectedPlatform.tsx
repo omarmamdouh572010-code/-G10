@@ -467,8 +467,9 @@ export const ProtectedPlatform: React.FC<ProtectedPlatformProps> = ({
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex flex-col">
-      {/* Crisp Architectural 3-Zone Top Bar */}
-      <header className="bg-[var(--bg)] border-b border-[var(--border)] sticky top-0 z-30">
+      {/* Crisp Architectural 3-Zone Top Bar with STEM Spectrum Ribbon */}
+      <header className="bg-[var(--surface)] border-b border-[var(--border)] sticky top-0 z-30">
+        <div className="h-1 w-full stem-spectrum-bar" aria-hidden="true" />
         <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-6">
           {/* Zone 1: Display Brand Wordmark */}
           <button
