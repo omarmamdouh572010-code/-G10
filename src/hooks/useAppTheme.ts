@@ -1,0 +1,113 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  getNextTheme,
+  getThemeMetaColor,
+  isThemeChangeMessage,
+  normalizeTheme,
+  THEME_MESSAGE_TYPE,
+  THEME_STORAGE_KEY,
+  type AppTheme,
+} from '../utils/theme';
+
+function readStoredTheme(): AppTheme {
+  try {
+    return normalizeTheme(window.localStorage.getItem(THEME_STORAGE_KEY));
+  } catch {
+    return 'light';
+  }
+}
+
+function applyThemeToDocument(theme: AppTheme): void {
+  const isDark = theme === 'dark';
+  document.documentElement.classList.toggle('dark-mode', isDark);
+  document.body.classList.toggle('dark-mode', isDark);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute('content', getThemeMetaColor(theme));
+  }
+}
+
+function broadcastThemeToIframes(theme: AppTheme): void {
+  const iframes = document.querySelectorAll('iframe');
+  iframes.forEach((frame) => {
+    try {
+      frame.contentWindow?.postMessage(
+        { type: THEME_MESSAGE_TYPE, theme },
+        window.location.origin,
+      );
+    } catch {
+      // Ignore cross-origin or unmounted frames
+    }
+  });
+}
+
+/**
+ * خطاف مزامنة الوضع النهاري/الليلي عبر جميع واجهات التطبيق والمنصة المدمجة
+ * Synchronized Light/Dark theme across AuthView, ProtectedPlatform, Leaderboard, Account, and embedded iframe
+ */
+export function useAppTheme() {
+  const [theme, setThemeState] = useState<AppTheme>(() => readStoredTheme());
+
+  const applyAndSync = useCallback((nextTheme: AppTheme, persist = true) => {
+    setThemeState(nextTheme);
+    applyThemeToDocument(nextTheme);
+    if (persist) {
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+      } catch {
+        // Ignore storage quota / privacy mode errors
+      }
+    }
+    broadcastThemeToIframes(nextTheme);
+  }, []);
+
+  // Ensure DOM + any mounted iframes match initial theme
+  useEffect(() => {
+    applyThemeToDocument(theme);
+    broadcastThemeToIframes(theme);
+  }, [theme]);
+
+  // Listen for theme toggles initiated inside the embedded STEM G10 iframe or other tabs
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent): void => {
+      if (event.origin !== window.location.origin) return;
+      if (!isThemeChangeMessage(event.data)) return;
+      setThemeState((prev) => {
+        if (prev === event.data.theme) return prev;
+        applyThemeToDocument(event.data.theme);
+        try {
+          window.localStorage.setItem(THEME_STORAGE_KEY, event.data.theme);
+        } catch {
+          // Ignore storage error
+        }
+        return event.data.theme;
+      });
+    };
+
+    const handleStorage = (event: StorageEvent): void => {
+      if (event.key !== THEME_STORAGE_KEY) return;
+      const next = normalizeTheme(event.newValue);
+      setThemeState(next);
+      applyThemeToDocument(next);
+      broadcastThemeToIframes(next);
+    };
+
+    window.addEventListener('message', handleMessage);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('message', handleMessage);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    applyAndSync(getNextTheme(theme), true);
+  }, [applyAndSync, theme]);
+
+  return {
+    theme,
+    isDark: theme === 'dark',
+    setTheme: (next: AppTheme) => applyAndSync(next, true),
+    toggleTheme,
+  };
+}

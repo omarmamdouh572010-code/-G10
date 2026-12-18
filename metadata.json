@@ -1,0 +1,6 @@
+{
+  "name": "بوابة STEM G10 — نظام تسجيل الدخول وحماية المنصة",
+  "description": "نظام تسجيل دخول حقيقي وحماية صفحات منصة STEM G10 باستخدام Firebase Authentication مع التحقق من المدخلات، حفظ الجلسة، ودليل الكود ثنائي اللغة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
