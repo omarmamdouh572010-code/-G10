@@ -3,11 +3,12 @@ import { getSubjectBrand } from '../utils/subjects';
 
 interface SubjectLogoBadgeProps {
   subjectKey: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
   className?: string;
 }
 
-const SIZE_CLASSES: Record<'sm' | 'md' | 'lg', { box: string; icon: string }> = {
+const SIZE_CLASSES: Record<'xs' | 'sm' | 'md' | 'lg', { box: string; icon: string }> = {
+  xs: { box: 'w-5 h-5 rounded-md', icon: 'w-3.5 h-3.5' },
   sm: { box: 'w-8 h-8 rounded-lg', icon: 'w-4 h-4' },
   md: { box: 'w-10 h-10 rounded-xl', icon: 'w-5 h-5' },
   lg: { box: 'w-12 h-12 rounded-xl', icon: 'w-6 h-6' },

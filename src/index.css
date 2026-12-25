@@ -2,35 +2,37 @@
 @custom-variant dark (&:where(.dark-mode, .dark-mode *));
 
 :root {
-  --bg: #F5F7FC;
+  --bg: #F8FAFC;
   --surface: #FFFFFF;
-  --subtle: #EAF0FA;
-  --border: #D5E0F2;
+  --subtle: #F1F5F9;
+  --border: #E2E8F0;
   --ink: #0F172A;
   --ink-sec: #475569;
   --ink-muted: #64748B;
-  --accent: #2563EB;
-  --accent-2: #0891B2;
-  --accent-warm: #EA580C;
-  --accent-rose: #E11D48;
-  --accent-gold: #D97706;
-  --ok: #059669;
-  --err: #DC2626;
+  --accent: #4F46E5;
+  --accent-hover: #4338CA;
+  --accent-2: #06B6D4;
+  --accent-warm: #F59E0B;
+  --accent-rose: #F43F5E;
+  --accent-gold: #F59E0B;
+  --ok: #10B981;
+  --err: #EF4444;
   color-scheme: light;
 }
 
 html.dark-mode,
 body.dark-mode {
-  --bg: #0B1120;
-  --surface: #131C31;
-  --subtle: #1B2742;
-  --border: #273554;
+  --bg: #0F172A;
+  --surface: #1E293B;
+  --subtle: #243247;
+  --border: #334155;
   --ink: #F8FAFC;
   --ink-sec: #CBD5E1;
   --ink-muted: #94A3B8;
-  --accent: #3B82F6;
+  --accent: #818CF8;
+  --accent-hover: #6366F1;
   --accent-2: #22D3EE;
-  --accent-warm: #FB923C;
+  --accent-warm: #FBBF24;
   --accent-rose: #FB7185;
   --accent-gold: #FBBF24;
   --ok: #34D399;
@@ -38,24 +40,46 @@ body.dark-mode {
   color-scheme: dark;
 }
 
+/* Scoped smooth theme crossfade applied only during theme switch */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition:
+    background-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    fill 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
 @layer base {
   html {
-    font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Cairo', system-ui, -apple-system, sans-serif;
     background-color: var(--bg);
     color: var(--ink);
     scroll-behavior: smooth;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  html[lang="ar"] {
+    font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
 
   body {
     background-color: var(--bg);
     color: var(--ink);
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   h1,
   h2,
   .font-display {
-    font-family: 'Amiri', Georgia, serif;
+    font-family: 'Plus Jakarta Sans', 'Cairo', system-ui, sans-serif;
+    letter-spacing: -0.015em;
   }
 
   code,
@@ -75,21 +99,21 @@ body.dark-mode {
 }
 
 .stem-spectrum-bar {
-  background: linear-gradient(90deg, #059669 0%, #0891B2 22%, #2563EB 48%, #EA580C 74%, #E11D48 100%);
+  background: linear-gradient(90deg, #06B6D4 0%, #10B981 20%, #22C55E 38%, #F59E0B 56%, #8B5CF6 74%, #4F46E5 88%, #F43F5E 100%);
 }
 
 .stem-ambient-hero {
   background-image:
-    radial-gradient(circle at 88% 12%, rgba(37, 99, 235, 0.11), transparent 44%),
-    radial-gradient(circle at 12% 24%, rgba(5, 150, 105, 0.09), transparent 40%),
-    radial-gradient(circle at 52% 88%, rgba(234, 88, 12, 0.08), transparent 42%);
+    radial-gradient(circle at 88% 12%, rgba(79, 70, 229, 0.11), transparent 44%),
+    radial-gradient(circle at 12% 24%, rgba(6, 182, 212, 0.09), transparent 40%),
+    radial-gradient(circle at 52% 88%, rgba(244, 63, 94, 0.06), transparent 42%);
 }
 
 html.dark-mode .stem-ambient-hero {
   background-image:
-    radial-gradient(circle at 88% 12%, rgba(59, 130, 246, 0.18), transparent 46%),
-    radial-gradient(circle at 12% 24%, rgba(52, 211, 153, 0.14), transparent 42%),
-    radial-gradient(circle at 52% 88%, rgba(251, 146, 60, 0.12), transparent 44%);
+    radial-gradient(circle at 88% 12%, rgba(129, 140, 248, 0.16), transparent 46%),
+    radial-gradient(circle at 12% 24%, rgba(34, 211, 238, 0.11), transparent 42%),
+    radial-gradient(circle at 52% 88%, rgba(251, 113, 133, 0.10), transparent 44%);
 }
 
 .subject-badge-themed {
@@ -102,6 +126,64 @@ html.dark-mode .subject-badge-themed {
   color: var(--s-dark);
   background-color: var(--s-bg-dark);
   border-color: var(--s-bd-dark);
+}
+
+@keyframes authSlideFadeFromRight {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes authSlideFadeFromLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.auth-slide-fade-right {
+  animation: authSlideFadeFromRight 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-slide-fade-left {
+  animation: authSlideFadeFromLeft 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes modalBackdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPanelEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.modal-backdrop-fade {
+  animation: modalBackdropFade 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-panel-enter {
+  animation: modalPanelEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

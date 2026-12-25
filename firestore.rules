@@ -28,6 +28,33 @@ service cloud.firestore {
       return email is string && email.size() >= 5 && email.size() <= 254 && email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
     }
 
+    function isValidIsoDate(val) {
+      return val is string && val.size() == 10 && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isOptionalIsoDate(val) {
+      return val == null || (val is string && (val.size() == 0 || isValidIsoDate(val)));
+    }
+
+    function isValidRankTitle(val) {
+      return val is string
+        && val.size() >= 4
+        && val.size() <= 40
+        && val in [
+          'Lab Pawn',
+          'Vector Knight',
+          'Quantum Bishop',
+          'Circuit Rook',
+          'Capstone Queen',
+          'Grandmaster of LOs',
+          'STEMate Grandmaster'
+        ];
+    }
+
+    function isValidDifficulty(val) {
+      return val is string && val.size() <= 16 && val in ['Easy', 'Medium', 'Hard'];
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -39,7 +66,11 @@ service cloud.firestore {
     // ── Validation Blueprints (Synchronized verbatim with firebase-blueprint.json) ──
     function isValidUserProfile(data, userId) {
       return data.keys().hasAll(['uid', 'displayName', 'email', 'provider', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['uid', 'displayName', 'email', 'school', 'provider', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'photoURL', 'school', 'grade',
+          'language', 'xp', 'eloRating', 'rankTitle', 'streak',
+          'provider', 'createdAt', 'updatedAt', 'lastActiveAt'
+        ])
         && isValidId(data.uid)
         && data.uid == request.auth.uid
         && data.uid == userId
@@ -47,12 +78,170 @@ service cloud.firestore {
         && data.displayName.size() >= 2
         && data.displayName.size() <= 80
         && isValidEmail(data.email)
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 1000))
         && (!('school' in data) || (data.school is string && data.school.size() <= 120))
+        && (!('grade' in data) || (data.grade is string && data.grade.size() <= 8 && data.grade in ['G10']))
+        && (!('language' in data) || (data.language is string && data.language.size() <= 4 && data.language in ['en', 'ar']))
+        && (!('xp' in data) || (data.xp is int && data.xp >= 0 && data.xp <= 10000000))
+        && (!('eloRating' in data) || (data.eloRating is int && data.eloRating >= 0 && data.eloRating <= 100000))
+        && (!('rankTitle' in data) || isValidRankTitle(data.rankTitle))
+        && (!('streak' in data) || (data.streak is int && data.streak >= 0 && data.streak <= 10000))
         && data.provider is string
         && data.provider.size() <= 32
         && data.provider in ['google.com', 'password']
         && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('lastActiveAt' in data) || data.lastActiveAt is timestamp);
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'eloRating', 'xp', 'rankTitle', 'streak', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'photoURL', 'school',
+          'eloRating', 'xp', 'rankTitle', 'streak',
+          'examsCount', 'averageScore', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.displayName is string
+        && data.displayName.size() >= 2
+        && data.displayName.size() <= 80
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 1000))
+        && (!('school' in data) || (data.school is string && data.school.size() <= 120))
+        && data.eloRating is int
+        && data.eloRating >= 0
+        && data.eloRating <= 100000
+        && data.xp is int
+        && data.xp >= 0
+        && data.xp <= 10000000
+        && isValidRankTitle(data.rankTitle)
+        && data.streak is int
+        && data.streak >= 0
+        && data.streak <= 10000
+        && (!('examsCount' in data) || (data.examsCount is int && data.examsCount >= 0 && data.examsCount <= 100000))
+        && (!('averageScore' in data) || (data.averageScore is number && data.averageScore >= 0 && data.averageScore <= 100))
         && data.updatedAt is timestamp;
+    }
+
+    function isValidSubjectProgress(data, userId, subjectId) {
+      return data.keys().hasAll([
+          'ownerId', 'subjectId', 'completedLOs', 'totalSolved',
+          'correctSolved', 'accuracyRate', 'masteryPercent', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'subjectId', 'completedLOs', 'totalSolved',
+          'correctSolved', 'accuracyRate', 'masteryPercent', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidId(data.subjectId)
+        && data.subjectId == subjectId
+        && data.subjectId.size() <= 64
+        && data.completedLOs is list
+        && data.completedLOs.size() <= 120
+        && (data.completedLOs.size() == 0 || (data.completedLOs[0] is string && data.completedLOs[0].size() <= 40))
+        && data.totalSolved is int
+        && data.totalSolved >= 0
+        && data.totalSolved <= 500000
+        && data.correctSolved is int
+        && data.correctSolved >= 0
+        && data.correctSolved <= data.totalSolved
+        && data.accuracyRate is number
+        && data.accuracyRate >= 0
+        && data.accuracyRate <= 100
+        && data.masteryPercent is int
+        && data.masteryPercent >= 0
+        && data.masteryPercent <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuizAttempt(data, userId, attemptId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'subject', 'lo_code', 'difficulty',
+          'score', 'totalQuestions', 'accuracyPercent',
+          'xpEarned', 'eloEarned', 'answers', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'subject', 'lo_code', 'difficulty',
+          'score', 'totalQuestions', 'accuracyPercent',
+          'xpEarned', 'eloEarned', 'answers', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.id == attemptId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.subject is string
+        && data.subject.size() >= 1
+        && data.subject.size() <= 60
+        && data.lo_code is string
+        && data.lo_code.size() >= 1
+        && data.lo_code.size() <= 40
+        && isValidDifficulty(data.difficulty)
+        && data.totalQuestions is int
+        && data.totalQuestions >= 1
+        && data.totalQuestions <= 200
+        && data.score is int
+        && data.score >= 0
+        && data.score <= data.totalQuestions
+        && data.accuracyPercent is number
+        && data.accuracyPercent >= 0
+        && data.accuracyPercent <= 100
+        && data.xpEarned is int
+        && data.xpEarned >= 0
+        && data.xpEarned <= 10000
+        && data.eloEarned is int
+        && data.eloEarned >= 0
+        && data.eloEarned <= 10000
+        && data.answers is list
+        && data.answers.size() <= 60
+        && (data.answers.size() == 0 || data.answers[0] is map)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidBookmarkedQuestion(data, userId, questionId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'subject', 'lo_code', 'difficulty',
+          'question', 'options', 'correct_index', 'explanation',
+          'distractor_analysis', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'subject', 'lo_code', 'difficulty',
+          'question', 'options', 'correct_index', 'explanation',
+          'distractor_analysis', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.id == questionId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.subject is string
+        && data.subject.size() >= 1
+        && data.subject.size() <= 60
+        && data.lo_code is string
+        && data.lo_code.size() >= 1
+        && data.lo_code.size() <= 40
+        && isValidDifficulty(data.difficulty)
+        && data.question is string
+        && data.question.size() >= 5
+        && data.question.size() <= 1200
+        && data.options is list
+        && data.options.size() == 4
+        && data.options[0] is string && data.options[0].size() <= 400
+        && data.options[1] is string && data.options[1].size() <= 400
+        && data.options[2] is string && data.options[2].size() <= 400
+        && data.options[3] is string && data.options[3].size() <= 400
+        && data.correct_index is int
+        && data.correct_index >= 0
+        && data.correct_index <= 3
+        && data.explanation is string
+        && data.explanation.size() >= 1
+        && data.explanation.size() <= 2400
+        && data.distractor_analysis is map
+        && data.distractor_analysis.keys().size() <= 4
+        && data.createdAt is timestamp;
     }
 
     function isValidStudyNote(data, userId, noteId) {
@@ -79,6 +268,334 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidStudyTask(data, userId, taskId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'title', 'subject', 'lo', 'due_date',
+          'duration_min', 'priority', 'reason', 'status', 'source',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'title', 'subject', 'lo', 'due_date',
+          'duration_min', 'priority', 'reason', 'status', 'source',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == taskId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.title is string
+        && data.title.size() >= 2
+        && data.title.size() <= 160
+        && data.subject is string
+        && data.subject.size() >= 1
+        && data.subject.size() <= 60
+        && data.lo is string
+        && data.lo.size() >= 1
+        && data.lo.size() <= 40
+        && isValidIsoDate(data.due_date)
+        && data.duration_min is int
+        && data.duration_min >= 5
+        && data.duration_min <= 480
+        && data.priority is string
+        && data.priority.size() <= 16
+        && data.priority in ['high', 'medium', 'low']
+        && data.reason is string
+        && data.reason.size() <= 320
+        && data.status is string
+        && data.status.size() <= 16
+        && data.status in ['pending', 'completed']
+        && data.source is string
+        && data.source.size() <= 16
+        && data.source in ['agent', 'manual']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudyPlanLog(data, userId, planId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'mode', 'target_date', 'daily_hours',
+          'buffer_days', 'summary_ar', 'assumptions',
+          'task_updates_count', 'checkpoints_count', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'mode', 'target_date', 'daily_hours',
+          'buffer_days', 'summary_ar', 'assumptions',
+          'task_updates_count', 'checkpoints_count', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.id == planId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.mode is string
+        && data.mode.size() <= 20
+        && data.mode in ['generate', 'replan_overdue']
+        && isValidIsoDate(data.target_date)
+        && data.daily_hours is number
+        && data.daily_hours >= 0.5
+        && data.daily_hours <= 12
+        && data.buffer_days is int
+        && data.buffer_days >= 0
+        && data.buffer_days <= 180
+        && data.summary_ar is string
+        && data.summary_ar.size() >= 1
+        && data.summary_ar.size() <= 2000
+        && data.assumptions is list
+        && data.assumptions.size() <= 15
+        && (data.assumptions.size() == 0 || (data.assumptions[0] is string && data.assumptions[0].size() <= 240))
+        && data.task_updates_count is int
+        && data.task_updates_count >= 0
+        && data.task_updates_count <= 300
+        && data.checkpoints_count is int
+        && data.checkpoints_count >= 0
+        && data.checkpoints_count <= 80
+        && data.createdAt is timestamp;
+    }
+
+    function isValidDailyStreakBlock(block) {
+      return block is map
+        && block.keys().hasAll(['current', 'best', 'lastActiveDate'])
+        && block.keys().hasOnly(['current', 'best', 'lastActiveDate'])
+        && block.current is int
+        && block.current >= 0
+        && block.current <= 10000
+        && block.best is int
+        && block.best >= 0
+        && block.best <= 10000
+        && block.best >= block.current
+        && isOptionalIsoDate(block.lastActiveDate);
+    }
+
+    function isValidStudyStreakBlock(block) {
+      return block is map
+        && block.keys().hasAll(['current', 'best', 'lastStudyDate'])
+        && block.keys().hasOnly(['current', 'best', 'lastStudyDate'])
+        && block.current is int
+        && block.current >= 0
+        && block.current <= 10000
+        && block.best is int
+        && block.best >= 0
+        && block.best <= 10000
+        && block.best >= block.current
+        && isOptionalIsoDate(block.lastStudyDate);
+    }
+
+    function isValidSessionStreakBlock(block) {
+      return block is map
+        && block.keys().hasAll(['current', 'best'])
+        && block.keys().hasOnly(['current', 'best'])
+        && block.current is int
+        && block.current >= 0
+        && block.current <= 100000
+        && block.best is int
+        && block.best >= 0
+        && block.best <= 100000
+        && block.best >= block.current;
+    }
+
+    function isValidUserStreaks(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'daily', 'study', 'question', 'correctAnswer',
+          'freezesAvailable', 'unlockedMilestones', 'rewards',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'daily', 'study', 'question', 'correctAnswer',
+          'freezesAvailable', 'lastFreezeUsedDate', 'unlockedMilestones',
+          'rewards', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidDailyStreakBlock(data.daily)
+        && isValidStudyStreakBlock(data.study)
+        && isValidSessionStreakBlock(data.question)
+        && isValidSessionStreakBlock(data.correctAnswer)
+        && data.freezesAvailable is int
+        && data.freezesAvailable >= 0
+        && data.freezesAvailable <= 50
+        && (!('lastFreezeUsedDate' in data) || isOptionalIsoDate(data.lastFreezeUsedDate))
+        && data.unlockedMilestones is list
+        && data.unlockedMilestones.size() <= 60
+        && (data.unlockedMilestones.size() == 0 || (data.unlockedMilestones[0] is string && data.unlockedMilestones[0].size() <= 64))
+        && data.rewards is list
+        && data.rewards.size() <= 60
+        && (data.rewards.size() == 0 || (data.rewards[0] is string && data.rewards[0].size() <= 80))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAiQuestionCache(data, hash) {
+      return data.keys().hasAll([
+          'hash', 'createdBy', 'subject', 'lo_code',
+          'difficulty', 'questions', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'hash', 'createdBy', 'subject', 'lo_code',
+          'difficulty', 'questions', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.hash)
+        && data.hash.size() >= 8
+        && data.hash == hash
+        && isValidId(data.createdBy)
+        && data.createdBy == request.auth.uid
+        && data.subject is string
+        && data.subject.size() >= 1
+        && data.subject.size() <= 60
+        && data.lo_code is string
+        && data.lo_code.size() >= 1
+        && data.lo_code.size() <= 40
+        && isValidDifficulty(data.difficulty)
+        && data.questions is list
+        && data.questions.size() >= 1
+        && data.questions.size() <= 20
+        && data.questions[0] is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ── /leaderboard/{userId} — Privacy-Safe Public Chess × STEM Mirror ───
+    match /leaderboard/{userId} {
+      // Public mirror contains ZERO PII (email permanently blocked by hasOnly).
+      // Bounded list query prevents bulk scraping while powering Top-50 rankings.
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && request.query.limit <= 50;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/users/$(userId));
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/users/$(userId))
+        && (
+          (
+            isValidLeaderboardEntry(existing(), userId)
+            && incoming().uid == existing().uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'photoURL', 'school',
+              'eloRating', 'xp', 'rankTitle', 'streak',
+              'examsCount', 'averageScore', 'updatedAt'
+            ])
+          )
+          || !isValidLeaderboardEntry(existing(), userId)
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+    }
+
+    // ── /progress/{userId}/subjects/{subjectId} — Owner Subject Mastery ───
+    match /progress/{userId}/subjects/{subjectId} {
+      allow get: if isValidId(userId) && isValidId(subjectId) && isOwner(userId);
+      allow list: if isValidId(userId)
+        && isOwner(userId)
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(subjectId)
+        && isOwner(userId)
+        && isValidSubjectProgress(incoming(), userId, subjectId)
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(userId));
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(subjectId)
+        && isOwner(userId)
+        && isValidSubjectProgress(incoming(), userId, subjectId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().subjectId == existing().subjectId
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(userId))
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'completedLOs', 'totalSolved', 'correctSolved',
+            'accuracyRate', 'masteryPercent', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(subjectId) && isOwner(userId);
+    }
+
+    // ── /quiz_history/{userId}/attempts/{attemptId} — Immutable Attempt Log ─
+    match /quiz_history/{userId}/attempts/{attemptId} {
+      allow get: if isValidId(userId) && isValidId(attemptId) && isOwner(userId);
+      allow list: if isValidId(userId)
+        && isOwner(userId)
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(attemptId)
+        && isOwner(userId)
+        && isValidQuizAttempt(incoming(), userId, attemptId)
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/users/$(userId));
+
+      allow update: if false;
+
+      allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(attemptId) && isOwner(userId);
+    }
+
+    // ── /bookmarks/{userId}/questions/{questionId} — Saved Study Bookmarks ─
+    match /bookmarks/{userId}/questions/{questionId} {
+      allow get: if isValidId(userId) && isValidId(questionId) && isOwner(userId);
+      allow list: if isValidId(userId)
+        && isOwner(userId)
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(questionId)
+        && isOwner(userId)
+        && isValidBookmarkedQuestion(incoming(), userId, questionId)
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/users/$(userId));
+
+      allow update: if false;
+
+      allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(questionId) && isOwner(userId);
+    }
+
+    // ── /ai_question_cache/{hash} — Key-Addressed AI MCQ Cache ────────────
+    match /ai_question_cache/{hash} {
+      // Single-document lookup by deterministic hash only; bulk collection listing disabled.
+      allow get: if isSignedIn() && isValidId(hash);
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(hash)
+        && isValidAiQuestionCache(incoming(), hash)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+
+      allow update: if isVerifiedUser()
+        && isValidId(hash)
+        && isValidAiQuestionCache(incoming(), hash)
+        && existing().createdBy == request.auth.uid
+        && incoming().hash == existing().hash
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['questions', 'updatedAt'])
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(hash)
+        && existing().createdBy == request.auth.uid;
+    }
+
     // ── /users/{userId} — Strict PII Isolation ─────────────────────────────
     match /users/{userId} {
       // Owner-only single document read; collection listing permanently disabled
@@ -90,20 +607,36 @@ service cloud.firestore {
         && isOwner(userId)
         && isValidUserProfile(incoming(), userId)
         && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
+        && incoming().updatedAt == request.time
+        && (!('lastActiveAt' in incoming()) || incoming().lastActiveAt == request.time);
 
       allow update: if isVerifiedUser()
         && isValidId(userId)
         && isOwner(userId)
         && isValidUserProfile(incoming(), userId)
-        && incoming().uid == existing().uid
-        && incoming().email == existing().email
-        && incoming().provider == existing().provider
-        && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
+        && (!('lastActiveAt' in incoming()) || incoming().lastActiveAt == request.time)
         && (
-          // Action: Update display name and/or school
-          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'school', 'updatedAt'])
+          (
+            isValidUserProfile(existing(), userId)
+            && incoming().uid == existing().uid
+            && incoming().email == existing().email
+            && incoming().provider == existing().provider
+            && incoming().createdAt == existing().createdAt
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'photoURL', 'school', 'grade', 'language',
+              'xp', 'eloRating', 'rankTitle', 'streak',
+              'updatedAt', 'lastActiveAt'
+            ])
+          )
+          || (
+            !isValidUserProfile(existing(), userId)
+            && incoming().email == request.auth.token.email
+            && (
+              ('createdAt' in existing() && existing().createdAt is timestamp && incoming().createdAt == existing().createdAt)
+              || ((!('createdAt' in existing()) || !(existing().createdAt is timestamp)) && incoming().createdAt == request.time)
+            )
+          )
         );
 
       allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
@@ -112,7 +645,6 @@ service cloud.firestore {
       match /notes/{noteId} {
         allow get: if isValidId(userId) && isValidId(noteId) && isOwner(userId);
 
-        // Secure list query: bound to parent ownerId AND explicit resource.data check
         allow list: if isValidId(userId)
           && isOwner(userId)
           && resource.data.ownerId == request.auth.uid;
@@ -139,12 +671,10 @@ service cloud.firestore {
           && incoming().updatedAt == request.time
           && exists(/databases/$(database)/documents/users/$(userId))
           && (
-            // Action 1: Edit note content while active
             (
               incoming().status == 'active'
               && incoming().diff(existing()).affectedKeys().hasOnly(['subject', 'title', 'content', 'updatedAt'])
             )
-            // Action 2: Mark note as completed (terminal state transition)
             || (
               incoming().status == 'completed'
               && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
@@ -154,6 +684,127 @@ service cloud.firestore {
         allow delete: if isVerifiedUser()
           && isValidId(userId)
           && isValidId(noteId)
+          && isOwner(userId);
+      }
+
+      // ── /users/{userId}/tasks/{taskId} — Study Agent & Checklist Tasks ───
+      match /tasks/{taskId} {
+        allow get: if isValidId(userId) && isValidId(taskId) && isOwner(userId);
+
+        allow list: if isValidId(userId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(taskId)
+          && isOwner(userId)
+          && isValidStudyTask(incoming(), userId, taskId)
+          && incoming().status == 'pending'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(taskId)
+          && isOwner(userId)
+          && isValidStudyTask(incoming(), userId, taskId)
+          && existing().status != 'completed'
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            (
+              incoming().status == 'pending'
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'title', 'subject', 'lo', 'due_date', 'duration_min',
+                'priority', 'reason', 'source', 'updatedAt'
+              ])
+            )
+            || (
+              incoming().status == 'completed'
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            )
+          );
+
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(taskId)
+          && isOwner(userId)
+          && existing().status != 'completed';
+      }
+
+      // ── /users/{userId}/study_plans/{planId} — Immutable Synced Plan Log ─
+      match /study_plans/{planId} {
+        allow get: if isValidId(userId) && isValidId(planId) && isOwner(userId);
+
+        allow list: if isValidId(userId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(planId)
+          && isOwner(userId)
+          && isValidStudyPlanLog(incoming(), userId, planId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if false;
+
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(planId)
+          && isOwner(userId);
+      }
+
+      // ── /users/{userId}/streaks/{streakDocId} — Master-Gated Streak State ─
+      match /streaks/{streakDocId} {
+        allow get: if isValidId(userId) && isValidId(streakDocId) && isOwner(userId);
+        allow list: if false;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(streakDocId)
+          && isOwner(userId)
+          && isValidUserStreaks(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(streakDocId)
+          && isOwner(userId)
+          && isValidUserStreaks(incoming(), userId)
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            (
+              isValidUserStreaks(existing(), userId)
+              && incoming().ownerId == existing().ownerId
+              && incoming().createdAt == existing().createdAt
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'daily', 'study', 'question', 'correctAnswer',
+                'freezesAvailable', 'lastFreezeUsedDate',
+                'unlockedMilestones', 'rewards', 'updatedAt'
+              ])
+            )
+            || (
+              !isValidUserStreaks(existing(), userId)
+              && (
+                ('createdAt' in existing() && existing().createdAt is timestamp && incoming().createdAt == existing().createdAt)
+                || ((!('createdAt' in existing()) || !(existing().createdAt is timestamp)) && incoming().createdAt == request.time)
+              )
+            )
+          );
+
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(streakDocId)
           && isOwner(userId);
       }
     }

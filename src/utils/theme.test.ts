@@ -7,6 +7,8 @@ import {
   isThemeChangeMessage,
   normalizeTheme,
   THEME_MESSAGE_TYPE,
+  THEME_TRANSITION_CLASS,
+  THEME_TRANSITION_DURATION_MS,
 } from './theme';
 
 test('normalizeTheme defaults safely to light and accepts dark', () => {
@@ -20,13 +22,16 @@ test('normalizeTheme defaults safely to light and accepts dark', () => {
 test('getNextTheme toggles between light and dark and returns matching meta color', () => {
   assert.equal(getNextTheme('light'), 'dark');
   assert.equal(getNextTheme('dark'), 'light');
-  assert.equal(getThemeMetaColor('light'), '#F5F7FC');
-  assert.equal(getThemeMetaColor('dark'), '#0B1120');
+  assert.equal(getThemeMetaColor('light'), '#F8FAFC');
+  assert.equal(getThemeMetaColor('dark'), '#0F172A');
+  assert.equal(THEME_TRANSITION_CLASS, 'theme-transitioning');
+  assert.ok(THEME_TRANSITION_DURATION_MS >= 200 && THEME_TRANSITION_DURATION_MS <= 500);
 });
 
 test('isThemeChangeMessage validates cross-frame theme sync payloads strictly', () => {
   assert.equal(isThemeChangeMessage({ type: THEME_MESSAGE_TYPE, theme: 'dark' }), true);
-  assert.equal(isThemeChangeMessage({ type: THEME_MESSAGE_TYPE, theme: 'light' }), true);
+  assert.equal(isThemeChangeMessage({ type: THEME_MESSAGE_TYPE, theme: 'light', animate: true }), true);
+  assert.equal(isThemeChangeMessage({ type: THEME_MESSAGE_TYPE, theme: 'dark', animate: 'yes' }), false);
   assert.equal(isThemeChangeMessage({ type: THEME_MESSAGE_TYPE, theme: 'blue' }), false);
   assert.equal(isThemeChangeMessage({ type: 'OTHER', theme: 'dark' }), false);
   assert.equal(isThemeChangeMessage(null), false);

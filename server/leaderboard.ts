@@ -21,6 +21,7 @@ export interface LeaderboardEntry {
   averageScore: number;
   examsCount: number;
   bestScore: number;
+  totalXp: number;
   lastExamAt: number;
 }
 
@@ -32,6 +33,17 @@ export function calculateAverageScore(scores: number[]): number {
   if (scores.length === 0) return 0;
   const sum = scores.reduce((acc, s) => acc + s, 0);
   return Math.round((sum / scores.length) * 10) / 10;
+}
+
+/**
+ * حساب نقاط الخبرة الإجمالية (XP) من نتائج الامتحانات المكتملة
+ * Calculate cumulative XP from completed exam scores (30 base + 1.5 per score %)
+ */
+export function calculateExamScoresXp(scores: number[]): number {
+  return scores.reduce((acc, rawScore) => {
+    const clamped = Math.max(0, Math.min(100, Number.isFinite(rawScore) ? rawScore : 0));
+    return acc + 30 + Math.round(clamped * 1.5);
+  }, 0);
 }
 
 /**
@@ -50,6 +62,7 @@ export function buildRankedLeaderboard(rows: RawStudentScoreRow[]): LeaderboardE
     .map((row) => {
       const averageScore = calculateAverageScore(row.scores);
       const bestScore = Math.round(Math.max(...row.scores) * 10) / 10;
+      const totalXp = calculateExamScoresXp(row.scores);
       return {
         userId: row.userId,
         displayName: row.displayName,
@@ -57,6 +70,7 @@ export function buildRankedLeaderboard(rows: RawStudentScoreRow[]): LeaderboardE
         averageScore,
         examsCount: row.scores.length,
         bestScore,
+        totalXp,
         lastExamAt: row.lastExamAt,
       };
     });

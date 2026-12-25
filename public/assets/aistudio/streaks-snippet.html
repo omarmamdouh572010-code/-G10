@@ -1,0 +1,18 @@
+<!-- =========================================================================
+     STEM G10 — Standalone Streak System HTML Snippet (streaks-snippet.html)
+     Drop these mounts into your Dashboard, Active Quiz header, and Page Root.
+     Include streaks.css in <head> and streaks.js as <script type="module">.
+     ========================================================================= -->
+
+<!-- 1. Stylesheet & Module Script -->
+<link rel="stylesheet" href="/assets/aistudio/streaks.css" />
+<script type="module" src="/assets/aistudio/streaks.js"></script>
+
+<!-- 2. Dashboard Streak Bar Mount (place on your Home / Dashboard view) -->
+<div id="dashboard-streak-bar" data-streak-dashboard></div>
+
+<!-- 3. Live Quiz Combo Counter Mount (place above your active question card) -->
+<div id="live-quiz-streak-counter" data-streak-quiz-counter></div>
+
+<!-- 4. Milestone Celebration Toast Host (auto-managed by streaks.js) -->
+<div id="streak-celebration-host" class="streak-celebration-host" aria-live="polite"></div>

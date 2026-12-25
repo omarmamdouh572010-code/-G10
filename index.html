@@ -1,30 +1,30 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>منصة STEM G10</title>
+    <title>STEMate — Your Smart Companion for STEM Grade 10</title>
     <meta
       name="description"
-      content="منصة STEM G10 الدراسية — امتحانات الصف الأول الثانوي، الشرح الثنائي، خطة المذاكرة، ولوحة المتصدرين."
+      content="STEMate — Your Smart Companion for STEM Grade 10. Official Egyptian STEM Grade 10 practice exams, bilingual study notes, AI Question Generator, and AI Tutor."
     />
-    <meta property="og:title" content="منصة STEM G10" />
+    <meta property="og:title" content="STEMate — Your Smart Companion for STEM Grade 10" />
     <meta
       property="og:description"
-      content="منصة STEM G10 الدراسية — امتحانات الصف الأول الثانوي، الشرح الثنائي، خطة المذاكرة، ولوحة المتصدرين."
+      content="STEMate — Your Smart Companion for STEM Grade 10. Official Egyptian STEM Grade 10 practice exams, bilingual study notes, AI Question Generator, and AI Tutor."
     />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#F5F7FC" />
+    <meta name="theme-color" content="#F8FAFC" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="STEM G10" />
+    <meta name="apple-mobile-web-app-title" content="STEMate" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <script>
@@ -33,8 +33,21 @@
           var t = localStorage.getItem('stem_g10_editorial_theme_v2');
           if (t === 'dark') {
             document.documentElement.classList.add('dark-mode');
+            document.documentElement.dataset.theme = 'dark';
             var meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', '#0B1120');
+            if (meta) meta.setAttribute('content', '#0F172A');
+          } else {
+            document.documentElement.dataset.theme = 'light';
+          }
+          var lang = localStorage.getItem('stemate_language_v1');
+          if (lang === 'ar') {
+            document.documentElement.lang = 'ar';
+            document.documentElement.dir = 'rtl';
+            document.documentElement.dataset.lang = 'ar';
+          } else {
+            document.documentElement.lang = 'en';
+            document.documentElement.dir = 'ltr';
+            document.documentElement.dataset.lang = 'en';
           }
         } catch (e) {}
       })();

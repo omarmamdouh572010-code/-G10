@@ -22,12 +22,12 @@ export const SUBJECT_BRANDS: readonly SubjectBrand[] = [
     code: 'BI',
     nameAr: 'الأحياء',
     nameEn: 'Biology',
-    lightColor: '#059669',
-    darkColor: '#34D399',
-    lightBg: 'rgba(5, 150, 105, 0.11)',
-    darkBg: 'rgba(52, 211, 153, 0.16)',
-    lightBorder: 'rgba(5, 150, 105, 0.34)',
-    darkBorder: 'rgba(52, 211, 153, 0.42)',
+    lightColor: '#22C55E',
+    darkColor: '#4ADE80',
+    lightBg: 'rgba(34, 197, 94, 0.11)',
+    darkBg: 'rgba(74, 222, 128, 0.16)',
+    lightBorder: 'rgba(34, 197, 94, 0.34)',
+    darkBorder: 'rgba(74, 222, 128, 0.42)',
     // DNA Double Helix + Living Leaf
     svgInner:
       '<path d="M8 3c0 4.2 8 4.8 8 9s-8 4.8-8 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>' +
@@ -42,12 +42,12 @@ export const SUBJECT_BRANDS: readonly SubjectBrand[] = [
     code: 'CH',
     nameAr: 'الكيمياء',
     nameEn: 'Chemistry',
-    lightColor: '#0891B2',
-    darkColor: '#22D3EE',
-    lightBg: 'rgba(8, 145, 178, 0.11)',
-    darkBg: 'rgba(34, 211, 238, 0.16)',
-    lightBorder: 'rgba(8, 145, 178, 0.34)',
-    darkBorder: 'rgba(34, 211, 238, 0.42)',
+    lightColor: '#10B981',
+    darkColor: '#34D399',
+    lightBg: 'rgba(16, 185, 129, 0.11)',
+    darkBg: 'rgba(52, 211, 153, 0.16)',
+    lightBorder: 'rgba(16, 185, 129, 0.34)',
+    darkBorder: 'rgba(52, 211, 153, 0.42)',
     // Erlenmeyer Lab Flask with Bubbling Liquid
     svgInner:
       '<path d="M9 3h6M10 3v5.4L5.2 17.6A2.2 2.2 0 007.1 21h9.8a2.2 2.2 0 001.9-3.4L14 8.4V3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
@@ -59,11 +59,11 @@ export const SUBJECT_BRANDS: readonly SubjectBrand[] = [
     code: 'GE',
     nameAr: 'الجيولوجيا',
     nameEn: 'Geology',
-    lightColor: '#D97706',
+    lightColor: '#F59E0B',
     darkColor: '#FBBF24',
-    lightBg: 'rgba(217, 119, 6, 0.11)',
+    lightBg: 'rgba(245, 158, 11, 0.11)',
     darkBg: 'rgba(251, 191, 36, 0.16)',
-    lightBorder: 'rgba(217, 119, 6, 0.34)',
+    lightBorder: 'rgba(245, 158, 11, 0.34)',
     darkBorder: 'rgba(251, 191, 36, 0.42)',
     // Mountain Peaks + Stratified Rock Layers + Mineral Gem
     svgInner:
@@ -77,12 +77,12 @@ export const SUBJECT_BRANDS: readonly SubjectBrand[] = [
     code: 'MA',
     nameAr: 'الرياضيات',
     nameEn: 'Mathematics',
-    lightColor: '#2563EB',
-    darkColor: '#60A5FA',
-    lightBg: 'rgba(37, 99, 235, 0.11)',
-    darkBg: 'rgba(96, 165, 250, 0.16)',
-    lightBorder: 'rgba(37, 99, 235, 0.34)',
-    darkBorder: 'rgba(96, 165, 250, 0.42)',
+    lightColor: '#8B5CF6',
+    darkColor: '#A78BFA',
+    lightBg: 'rgba(139, 92, 246, 0.11)',
+    darkBg: 'rgba(167, 139, 250, 0.16)',
+    lightBorder: 'rgba(139, 92, 246, 0.34)',
+    darkBorder: 'rgba(167, 139, 250, 0.42)',
     // Pi Symbol + Coordinate Axes & Geometric Curve
     svgInner:
       '<rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="currentColor" opacity="0.12" stroke="currentColor" stroke-width="1.6"/>' +
@@ -94,12 +94,12 @@ export const SUBJECT_BRANDS: readonly SubjectBrand[] = [
     code: 'ME',
     nameAr: 'الميكانيكا',
     nameEn: 'Mechanics',
-    lightColor: '#EA580C',
-    darkColor: '#FB923C',
-    lightBg: 'rgba(234, 88, 12, 0.11)',
-    darkBg: 'rgba(251, 146, 60, 0.16)',
-    lightBorder: 'rgba(234, 88, 12, 0.34)',
-    darkBorder: 'rgba(251, 146, 60, 0.42)',
+    lightColor: '#7C3AED',
+    darkColor: '#C4B5FD',
+    lightBg: 'rgba(124, 58, 237, 0.11)',
+    darkBg: 'rgba(196, 181, 253, 0.16)',
+    lightBorder: 'rgba(124, 58, 237, 0.34)',
+    darkBorder: 'rgba(196, 181, 253, 0.42)',
     // Precision Gear + Force Vector Arrow
     svgInner:
       '<circle cx="10.5" cy="13.5" r="3.2" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="1.8"/>' +
@@ -111,12 +111,12 @@ export const SUBJECT_BRANDS: readonly SubjectBrand[] = [
     code: 'PH',
     nameAr: 'الفيزياء',
     nameEn: 'Physics',
-    lightColor: '#4F46E5',
-    darkColor: '#818CF8',
-    lightBg: 'rgba(79, 70, 229, 0.11)',
-    darkBg: 'rgba(129, 140, 248, 0.16)',
-    lightBorder: 'rgba(79, 70, 229, 0.34)',
-    darkBorder: 'rgba(129, 140, 248, 0.42)',
+    lightColor: '#06B6D4',
+    darkColor: '#22D3EE',
+    lightBg: 'rgba(6, 182, 212, 0.11)',
+    darkBg: 'rgba(34, 211, 238, 0.16)',
+    lightBorder: 'rgba(6, 182, 212, 0.34)',
+    darkBorder: 'rgba(34, 211, 238, 0.42)',
     // Quantum Orbital Atom
     svgInner:
       '<ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(30 12 12)" stroke="currentColor" stroke-width="1.7" fill="none"/>' +
@@ -129,12 +129,12 @@ export const SUBJECT_BRANDS: readonly SubjectBrand[] = [
     code: 'EN',
     nameAr: 'اللغة الإنجليزية',
     nameEn: 'English',
-    lightColor: '#E11D48',
-    darkColor: '#FB7185',
-    lightBg: 'rgba(225, 29, 72, 0.11)',
-    darkBg: 'rgba(251, 113, 133, 0.16)',
-    lightBorder: 'rgba(225, 29, 72, 0.34)',
-    darkBorder: 'rgba(251, 113, 133, 0.42)',
+    lightColor: '#DB2777',
+    darkColor: '#F472B6',
+    lightBg: 'rgba(219, 39, 119, 0.11)',
+    darkBg: 'rgba(244, 114, 182, 0.16)',
+    lightBorder: 'rgba(219, 39, 119, 0.34)',
+    darkBorder: 'rgba(244, 114, 182, 0.42)',
     // Fountain Pen Nib + Open Literature Book
     svgInner:
       '<path d="M12 3l4.5 7.5-2.5 4.5h-4l-2.5-4.5L12 3z" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' +
@@ -180,12 +180,12 @@ export const SUBJECT_BRANDS: readonly SubjectBrand[] = [
     code: 'CS',
     nameAr: 'الكمبيوتر وتكنولوجيا المعلومات',
     nameEn: 'Computer Science',
-    lightColor: '#7C3AED',
-    darkColor: '#A78BFA',
-    lightBg: 'rgba(124, 58, 237, 0.11)',
-    darkBg: 'rgba(167, 139, 250, 0.16)',
-    lightBorder: 'rgba(124, 58, 237, 0.34)',
-    darkBorder: 'rgba(167, 139, 250, 0.42)',
+    lightColor: '#4F46E5',
+    darkColor: '#818CF8',
+    lightBg: 'rgba(79, 70, 229, 0.11)',
+    darkBg: 'rgba(129, 140, 248, 0.16)',
+    lightBorder: 'rgba(79, 70, 229, 0.34)',
+    darkBorder: 'rgba(129, 140, 248, 0.42)',
     // Microchip Processor + Code Brackets
     svgInner:
       '<rect x="6" y="6" width="12" height="12" rx="2.2" fill="currentColor" opacity="0.18" stroke="currentColor" stroke-width="1.8"/>' +
@@ -243,6 +243,23 @@ export const SUBJECT_BRANDS: readonly SubjectBrand[] = [
       '<rect x="6.5" y="6.5" width="11" height="11" transform="rotate(45 12 12)" fill="currentColor" opacity="0.14" stroke="currentColor" stroke-width="1.65"/>' +
       '<path d="M13.6 9.6a3 3 0 100 4.8 2.4 2.4 0 110-4.8z" fill="currentColor"/>',
   },
+  {
+    id: 'capstone',
+    code: 'CAP',
+    nameAr: 'مشروع الكابستون (EDP)',
+    nameEn: 'Capstone & EDP',
+    lightColor: '#F43F5E',
+    darkColor: '#FB7185',
+    lightBg: 'rgba(244, 63, 94, 0.11)',
+    darkBg: 'rgba(251, 113, 133, 0.16)',
+    lightBorder: 'rgba(244, 63, 94, 0.34)',
+    darkBorder: 'rgba(251, 113, 133, 0.42)',
+    // Engineering Design Compass + Blueprint Triangle
+    svgInner:
+      '<circle cx="12" cy="5.5" r="2.1" fill="currentColor" opacity="0.28" stroke="currentColor" stroke-width="1.8"/>' +
+      '<path d="M11 7.4L6.2 20M13 7.4L17.8 20M6.8 14.5h10.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>' +
+      '<path d="M4.5 11.5a8.5 8.5 0 0015 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.7"/>',
+  },
 ] as const;
 
 const SUBJECT_LOOKUP = new Map<string, SubjectBrand>();
@@ -254,6 +271,7 @@ for (const brand of SUBJECT_BRANDS) {
 SUBJECT_LOOKUP.set('earth', SUBJECT_BRANDS[2]);
 SUBJECT_LOOKUP.set('english c1', SUBJECT_BRANDS[6]);
 SUBJECT_LOOKUP.set('islamic studies (البكالوريا)', SUBJECT_BRANDS[12]);
+SUBJECT_LOOKUP.set('capstone', SUBJECT_BRANDS[13]);
 
 export function getSubjectBrand(key: string): SubjectBrand {
   const normalized = String(key || '').trim().toLowerCase();

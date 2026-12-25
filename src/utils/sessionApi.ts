@@ -8,6 +8,15 @@
  * - لا يُخزَّن أي رمز مصادقة أو كلمة مرور في localStorage أو sessionStorage.
  */
 
+import type {
+  StudyAgentMode,
+  StudyAgentOutput,
+  StudyAgentRequestPayload,
+  StudyPlanLogRecord,
+  StudyTaskPriority,
+  StudyTaskRecord,
+} from './studyAgent';
+
 export interface ServerAuthUser {
   id: string;
   displayName: string;
@@ -151,6 +160,40 @@ export async function resendVerificationEmail(
   });
 }
 
+export type ServerPasswordResetInitResponse =
+  | {
+      accountType: 'stemate_password';
+      email: string;
+      displayName: string;
+      resetToken: string;
+      requiresSecurityPin: boolean;
+      maxAttempts: number;
+    }
+  | {
+      accountType: 'firebase_or_unknown';
+      email: string;
+    };
+
+export async function requestServerPasswordReset(
+  email: string,
+): Promise<ServerPasswordResetInitResponse> {
+  return apiRequest<ServerPasswordResetInitResponse>('/api/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function confirmServerPasswordReset(input: {
+  resetToken: string;
+  securityPin: string;
+  newPassword: string;
+}): Promise<{ reset: true; email: string }> {
+  return apiRequest<{ reset: true; email: string }>('/api/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
 export async function loginWithEmailPassword(input: {
   email: string;
   password: string;
@@ -198,6 +241,16 @@ export async function updateServerProfile(input: {
   return data.user;
 }
 
+export async function changeServerPassword(input: {
+  currentPassword: string;
+  newPassword: string;
+}): Promise<{ ok: true }> {
+  return apiRequest<{ ok: true }>('/api/auth/change-password', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
 export async function listServerNotes(): Promise<ServerNoteRecord[]> {
   const data = await apiRequest<{ notes: ServerNoteRecord[] }>('/api/notes', { method: 'GET' });
   return data.notes ?? [];
@@ -235,6 +288,7 @@ export interface LeaderboardEntryDto {
   averageScore: number;
   examsCount: number;
   bestScore: number;
+  totalXp?: number;
   lastExamAt: number;
 }
 
@@ -249,10 +303,72 @@ export interface ExamAttemptDto {
   createdAt: number;
 }
 
+export type ChessLeaderboardSortBy = 'eloRating' | 'xp' | 'streak';
+
+export interface ChessLeaderboardEntryDto {
+  rank: number;
+  uid: string;
+  displayName: string;
+  school: string;
+  photoURL?: string;
+  eloRating: number;
+  xp: number;
+  rankTitle: string;
+  streak: number;
+  examsCount: number;
+  averageScore: number;
+  updatedAt: number;
+}
+
+export interface MyChessRankDto extends ChessLeaderboardEntryDto {
+  pointsToNextRank: number;
+  nextRankAboveName: string | null;
+}
+
+export interface GamificationProfileDto {
+  userId: string;
+  displayName: string;
+  school: string;
+  xp: number;
+  eloRating: number;
+  rankTitle: string;
+  streak: number;
+  examsCount: number;
+  averageScore: number;
+  lastActiveDay: string;
+  updatedAt: number;
+}
+
+export interface SubjectProgressDto {
+  subjectId: string;
+  completedLOs: string[];
+  totalSolved: number;
+  correctSolved: number;
+  accuracyRate: number;
+  masteryPercent: number;
+  updatedAt: number;
+}
+
+export interface BookmarkedQuestionDto {
+  id: string;
+  subject: string;
+  lo_code: string;
+  difficulty: 'Easy' | 'Medium' | 'Hard';
+  question: string;
+  options: [string, string, string, string];
+  correct_index: number;
+  explanation: string;
+  distractor_analysis: Record<string, string>;
+  createdAt: number;
+}
+
 export interface LeaderboardResponseDto {
   currentUserId: string;
+  sortBy?: ChessLeaderboardSortBy;
   entries: LeaderboardEntryDto[];
   myAttempts: ExamAttemptDto[];
+  chessEntries?: ChessLeaderboardEntryDto[];
+  myRankEntry?: MyChessRankDto | null;
 }
 
 function buildAuthHeaders(bearerToken?: string): Record<string, string> {
@@ -262,10 +378,111 @@ function buildAuthHeaders(bearerToken?: string): Record<string, string> {
 export async function fetchLeaderboard(
   subjectFilter?: string,
   bearerToken?: string,
+  sortBy: ChessLeaderboardSortBy = 'eloRating',
 ): Promise<LeaderboardResponseDto> {
-  const qs = subjectFilter && subjectFilter !== 'all' ? `?subject=${encodeURIComponent(subjectFilter)}` : '';
+  const params = new URLSearchParams();
+  if (subjectFilter && subjectFilter !== 'all') {
+    params.set('subject', subjectFilter);
+  }
+  if (sortBy) {
+    params.set('sortBy', sortBy);
+  }
+  const qs = params.toString() ? `?${params.toString()}` : '';
   return apiRequest<LeaderboardResponseDto>(`/api/leaderboard${qs}`, {
     method: 'GET',
+    headers: buildAuthHeaders(bearerToken),
+  });
+}
+
+export async function fetchGamificationProfile(
+  bearerToken?: string,
+): Promise<{
+  profile: GamificationProfileDto;
+  subjectProgress: SubjectProgressDto[];
+  bookmarks: BookmarkedQuestionDto[];
+  recentAttempts: ExamAttemptDto[];
+}> {
+  return apiRequest('/api/gamification/profile', {
+    method: 'GET',
+    headers: buildAuthHeaders(bearerToken),
+  });
+}
+
+export async function awardServerGamification(
+  input: {
+    xpDelta: number;
+    eloDelta: number;
+    subjectId?: string;
+    loCode?: string;
+    isCorrect?: boolean;
+  },
+  bearerToken?: string,
+): Promise<{
+  profile: GamificationProfileDto;
+  previousElo: number;
+  promotedTo: { tier: number; titleEn: string; titleAr: string } | null;
+  subjectProgress: SubjectProgressDto[];
+}> {
+  return apiRequest('/api/gamification/award', {
+    method: 'POST',
+    headers: buildAuthHeaders(bearerToken),
+    body: JSON.stringify(input),
+  });
+}
+
+export async function recordServerQuizCompletion(
+  input: {
+    subjectId: string;
+    loCode: string;
+    difficulty: 'Easy' | 'Medium' | 'Hard';
+    correctCount: number;
+    totalQuestions: number;
+    examLabel?: string;
+    alreadyAwardedPerQuestion?: boolean;
+  },
+  bearerToken?: string,
+): Promise<{
+  profile: GamificationProfileDto;
+  previousElo: number;
+  promotedTo: { tier: number; titleEn: string; titleAr: string } | null;
+  accuracyPercent: number;
+  xpEarned: number;
+  eloEarned: number;
+  earnedHighAccuracyBonus: boolean;
+  subjectProgress: SubjectProgressDto[];
+}> {
+  return apiRequest('/api/gamification/quiz-complete', {
+    method: 'POST',
+    headers: buildAuthHeaders(bearerToken),
+    body: JSON.stringify(input),
+  });
+}
+
+export async function listServerBookmarks(bearerToken?: string): Promise<BookmarkedQuestionDto[]> {
+  const data = await apiRequest<{ bookmarks: BookmarkedQuestionDto[] }>('/api/bookmarks', {
+    method: 'GET',
+    headers: buildAuthHeaders(bearerToken),
+  });
+  return data.bookmarks ?? [];
+}
+
+export async function saveServerBookmark(
+  input: Omit<BookmarkedQuestionDto, 'createdAt'>,
+  bearerToken?: string,
+): Promise<{ bookmark: BookmarkedQuestionDto; bookmarks: BookmarkedQuestionDto[] }> {
+  return apiRequest('/api/bookmarks', {
+    method: 'POST',
+    headers: buildAuthHeaders(bearerToken),
+    body: JSON.stringify(input),
+  });
+}
+
+export async function deleteServerBookmark(
+  bookmarkId: string,
+  bearerToken?: string,
+): Promise<{ ok: boolean; bookmarks: BookmarkedQuestionDto[] }> {
+  return apiRequest(`/api/bookmarks/${encodeURIComponent(bookmarkId)}`, {
+    method: 'DELETE',
     headers: buildAuthHeaders(bearerToken),
   });
 }
@@ -296,4 +513,85 @@ export async function removeExamAttempt(
     headers: buildAuthHeaders(bearerToken),
   });
 }
+
+export async function clearMyExamAttempts(
+  bearerToken?: string,
+): Promise<LeaderboardResponseDto & { clearedCount: number }> {
+  return apiRequest<LeaderboardResponseDto & { clearedCount: number }>('/api/leaderboard/attempts', {
+    method: 'DELETE',
+    headers: buildAuthHeaders(bearerToken),
+  });
+}
+
+export async function requestStudyAgentPlan(
+  payload: StudyAgentRequestPayload,
+  bearerToken?: string,
+): Promise<StudyAgentOutput> {
+  const data = await apiRequest<{ plan: StudyAgentOutput }>('/api/study-agent/plan', {
+    method: 'POST',
+    headers: buildAuthHeaders(bearerToken),
+    body: JSON.stringify(payload),
+  });
+  return data.plan;
+}
+
+export async function listServerTasks(): Promise<StudyTaskRecord[]> {
+  const data = await apiRequest<{ tasks: StudyTaskRecord[] }>('/api/tasks', { method: 'GET' });
+  return data.tasks ?? [];
+}
+
+export async function createServerTask(input: {
+  title: string;
+  subject: string;
+  lo: string;
+  due_date: string;
+  duration_min: number;
+  priority?: StudyTaskPriority;
+  reason?: string;
+}): Promise<StudyTaskRecord> {
+  const data = await apiRequest<{ task: StudyTaskRecord }>('/api/tasks', {
+    method: 'POST',
+    body: JSON.stringify({ ...input, source: 'manual' }),
+  });
+  return data.task;
+}
+
+export async function updateServerTask(
+  taskId: string,
+  patch: {
+    due_date?: string;
+    status?: 'pending' | 'completed';
+    title?: string;
+    duration_min?: number;
+    priority?: StudyTaskPriority;
+  },
+): Promise<StudyTaskRecord> {
+  const data = await apiRequest<{ task: StudyTaskRecord }>(`/api/tasks/${encodeURIComponent(taskId)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  });
+  return data.task;
+}
+
+export async function deleteServerTask(taskId: string): Promise<void> {
+  await apiRequest<{ ok: boolean }>(`/api/tasks/${encodeURIComponent(taskId)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function syncServerPlanAndTasks(
+  mode: StudyAgentMode,
+  plan: StudyAgentOutput,
+): Promise<{ tasks: StudyTaskRecord[]; planLog: StudyPlanLogRecord }> {
+  return apiRequest<{ tasks: StudyTaskRecord[]; planLog: StudyPlanLogRecord }>('/api/tasks/sync', {
+    method: 'POST',
+    body: JSON.stringify({ mode, plan }),
+  });
+}
+
+export async function listServerStudyPlans(): Promise<StudyPlanLogRecord[]> {
+  const data = await apiRequest<{ plans: StudyPlanLogRecord[] }>('/api/study-plans', { method: 'GET' });
+  return data.plans ?? [];
+}
+
 

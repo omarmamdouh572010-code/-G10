@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   buildRankedLeaderboard,
   calculateAverageScore,
+  calculateExamScoresXp,
   validateExamAttemptInput,
 } from './leaderboard';
 
@@ -13,7 +14,13 @@ test('calculateAverageScore computes mean rounded to 1 decimal place', () => {
   assert.equal(calculateAverageScore([95, 88, 92]), 91.7);
 });
 
-test('buildRankedLeaderboard sorts strictly from highest to lowest by average exam score', () => {
+test('calculateExamScoresXp computes deterministic XP across attempts', () => {
+  assert.equal(calculateExamScoresXp([]), 0);
+  assert.equal(calculateExamScoresXp([50]), 105);
+  assert.equal(calculateExamScoresXp([100, 80]), 330);
+});
+
+test('buildRankedLeaderboard sorts strictly from highest to lowest by average exam score and computes totalXp', () => {
   const ranked = buildRankedLeaderboard([
     { userId: 'u1', displayName: 'سيف', school: 'STEM El-Arish', scores: [70, 80], lastExamAt: 1000 },
     { userId: 'u2', displayName: 'عمر', school: 'STEM El-Arish', scores: [96, 94, 98], lastExamAt: 2000 },
@@ -29,6 +36,7 @@ test('buildRankedLeaderboard sorts strictly from highest to lowest by average ex
   assert.equal(ranked[0].userId, 'u2');
   assert.equal(ranked[0].averageScore, 96);
   assert.equal(ranked[0].rank, 1);
+  assert.equal(ranked[0].totalXp, calculateExamScoresXp([96, 94, 98]));
 
   // Tie on averageScore (90): u4 has 3 exams vs u3 has 2 exams -> u4 ranks higher
   assert.equal(ranked[1].userId, 'u4');

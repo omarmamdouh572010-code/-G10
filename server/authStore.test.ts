@@ -236,3 +236,147 @@ test('leaderboard ranks students highest-to-lowest by average score and enforces
     store.close();
   }
 });
+
+test('server-side password reset verifies Security PIN, updates scrypt password, revokes sessions, and consumes token once', async () => {
+  const store = new AuthStore(':memory:');
+  try {
+    // Unknown email returns firebase_or_unknown cleanly
+    const unknownInit = store.requestPasswordReset('external.student@gmail.com');
+    assert.equal(unknownInit.accountType, 'firebase_or_unknown');
+
+    // Registered STEMate account
+    const created = await store.signUp({
+      displayName: 'عمر ممدوح',
+      email: 'omar.reset@stem.edu.eg',
+      school: 'STEM El-Arish',
+      password: 'OldPassword@2026',
+      securityPin: '592841',
+    });
+    store.verifyEmail(created.verificationToken);
+
+    // Create active session before reset
+    const loginCh = await store.login({ email: 'omar.reset@stem.edu.eg', password: 'OldPassword@2026' });
+    const activeSession = await store.verifyTwoFactor({
+      challengeToken: loginCh.challengeToken,
+      securityPin: '592841',
+    });
+    assert.ok(store.getUserBySessionToken(activeSession.sessionToken));
+
+    // Request password reset
+    const resetInit = store.requestPasswordReset('omar.reset@stem.edu.eg');
+    assert.equal(resetInit.accountType, 'stemate_password');
+    if (resetInit.accountType !== 'stemate_password') throw new Error('Expected stemate_password');
+    assert.equal(resetInit.requiresSecurityPin, true);
+
+    // Wrong PIN is rejected
+    await assert.rejects(
+      () =>
+        store.confirmPasswordReset({
+          resetToken: resetInit.resetToken,
+          securityPin: '111222',
+          newPassword: 'NewPassword@2026!',
+        }),
+      (err: unknown) => err instanceof AuthStoreError && err.code === 'INVALID_SECURITY_PIN',
+    );
+
+    // Valid PIN + strong password succeeds
+    const done = await store.confirmPasswordReset({
+      resetToken: resetInit.resetToken,
+      securityPin: '592841',
+      newPassword: 'NewPassword@2026!',
+    });
+    assert.equal(done.reset, true);
+    assert.equal(done.email, 'omar.reset@stem.edu.eg');
+
+    // Old session revoked, old password rejected, new password accepted
+    assert.equal(store.getUserBySessionToken(activeSession.sessionToken), null);
+    await assert.rejects(
+      () => store.login({ email: 'omar.reset@stem.edu.eg', password: 'OldPassword@2026' }),
+      (err: unknown) => err instanceof AuthStoreError && err.status === 401,
+    );
+    const newLoginCh = await store.login({ email: 'omar.reset@stem.edu.eg', password: 'NewPassword@2026!' });
+    assert.equal(newLoginCh.requiresTwoFactor, true);
+
+    // Reusing consumed token fails with EXPIRED_RESET_TOKEN
+    await assert.rejects(
+      () =>
+        store.confirmPasswordReset({
+          resetToken: resetInit.resetToken,
+          securityPin: '592841',
+          newPassword: 'AnotherPass@2026!',
+        }),
+      (err: unknown) => err instanceof AuthStoreError && err.code === 'EXPIRED_RESET_TOKEN',
+    );
+  } finally {
+    store.close();
+  }
+});
+
+test('changePassword verifies current password, rejects same/weak passwords, rotates session, and allows login with new password', async () => {
+  const store = new AuthStore(':memory:');
+  try {
+    const created = await store.signUp({
+      displayName: 'سلمى حسام',
+      email: 'salma.change@stem.edu.eg',
+      school: 'STEM Maadi',
+      password: 'OldPassword@2026',
+      securityPin: '384729',
+    });
+    store.verifyEmail(created.verificationToken);
+
+    const loginCh = await store.login({ email: 'salma.change@stem.edu.eg', password: 'OldPassword@2026' });
+    const session = await store.verifyTwoFactor({
+      challengeToken: loginCh.challengeToken,
+      securityPin: '384729',
+    });
+
+    // Wrong current password rejected
+    await assert.rejects(
+      () =>
+        store.changePassword(session.user.id, {
+          currentPassword: 'WrongPassword@2026',
+          newPassword: 'NewPassword@2027!',
+        }),
+      (err: unknown) => err instanceof AuthStoreError && err.code === 'WRONG_CURRENT_PASSWORD',
+    );
+
+    // Same password rejected
+    await assert.rejects(
+      () =>
+        store.changePassword(session.user.id, {
+          currentPassword: 'OldPassword@2026',
+          newPassword: 'OldPassword@2026',
+        }),
+      (err: unknown) => err instanceof AuthStoreError && err.code === 'SAME_PASSWORD',
+    );
+
+    // Weak new password rejected
+    await assert.rejects(
+      () =>
+        store.changePassword(session.user.id, {
+          currentPassword: 'OldPassword@2026',
+          newPassword: 'weak',
+        }),
+      (err: unknown) => err instanceof AuthStoreError && err.code === 'WEAK_PASSWORD',
+    );
+
+    // Valid change succeeds, revokes old session, issues new valid session
+    const rotated = await store.changePassword(session.user.id, {
+      currentPassword: 'OldPassword@2026',
+      newPassword: 'NewPassword@2027!',
+    });
+    assert.equal(store.getUserBySessionToken(session.sessionToken), null);
+    assert.equal(store.getUserBySessionToken(rotated.sessionToken)?.email, 'salma.change@stem.edu.eg');
+
+    // Old password no longer works; new password works
+    await assert.rejects(
+      () => store.login({ email: 'salma.change@stem.edu.eg', password: 'OldPassword@2026' }),
+      (err: unknown) => err instanceof AuthStoreError && err.status === 401,
+    );
+    const nextLogin = await store.login({ email: 'salma.change@stem.edu.eg', password: 'NewPassword@2027!' });
+    assert.equal(nextLogin.requiresTwoFactor, true);
+  } finally {
+    store.close();
+  }
+});
+

@@ -5,9 +5,12 @@ import {
   evaluatePasswordStrength,
   hasValidationErrors,
   isDisposableEmailDomain,
+  mapChangePasswordError,
   mapFirebaseAuthError,
+  mapPasswordResetError,
   validateEmail,
   validateLoginInput,
+  validatePasswordResetEmail,
   validateSecurityPin,
   validateSignUpInput,
   validateStudyNoteInput,
@@ -156,3 +159,70 @@ test('mapFirebaseAuthError translates known and unknown Firebase codes into Arab
   assert.match(mapFirebaseAuthError({ code: 'auth/popup-closed-by-user' }), /إغلاق نافذة/);
   assert.match(mapFirebaseAuthError(new Error('unknown')), /تعذّر تسجيل الدخول/);
 });
+
+test('validatePasswordResetEmail returns localized English and Arabic messages and accepts valid emails', () => {
+  // English messages
+  assert.match(validatePasswordResetEmail('', 'en') ?? '', /enter your email/i);
+  assert.match(validatePasswordResetEmail('omar @stem.edu.eg', 'en') ?? '', /spaces/i);
+  assert.match(validatePasswordResetEmail('not-an-email', 'en') ?? '', /@/);
+  assert.match(validatePasswordResetEmail('user@mailinator.com', 'en') ?? '', /Temporary email/i);
+  assert.match(validatePasswordResetEmail('user@example.com', 'en') ?? '', /placeholder/i);
+  assert.equal(validatePasswordResetEmail('student@stem.edu.eg', 'en'), undefined);
+
+  // Arabic messages
+  assert.match(validatePasswordResetEmail('', 'ar') ?? '', /بريدك الإلكتروني/);
+  assert.match(validatePasswordResetEmail('omar @stem.edu.eg', 'ar') ?? '', /مسافات/);
+  assert.match(validatePasswordResetEmail('user@mailinator.com', 'ar') ?? '', /المؤقت/);
+  assert.equal(validatePasswordResetEmail('student@stem.edu.eg', 'ar'), undefined);
+});
+
+test('mapPasswordResetError translates Firebase password reset errors in English and Arabic', () => {
+  // English
+  assert.equal(
+    mapPasswordResetError({ code: 'auth/invalid-email' }, 'en'),
+    'Please enter a valid email address.',
+  );
+  assert.match(mapPasswordResetError({ code: 'auth/missing-email' }, 'en'), /enter your email/i);
+  assert.equal(
+    mapPasswordResetError({ code: 'auth/user-not-found' }, 'en'),
+    'No account found with this email address.',
+  );
+  assert.match(mapPasswordResetError({ code: 'auth/user-disabled' }, 'en'), /disabled/i);
+  assert.equal(
+    mapPasswordResetError({ code: 'auth/too-many-requests' }, 'en'),
+    'Too many attempts. Please wait a few minutes and try again.',
+  );
+  assert.match(mapPasswordResetError({ code: 'auth/network-request-failed' }, 'en'), /Network error/i);
+  assert.match(mapPasswordResetError({ code: 'auth/operation-not-allowed' }, 'en'), /not enabled/i);
+  assert.match(mapPasswordResetError({ code: 'auth/expired-action-code' }, 'en'), /expired or was already used/i);
+  assert.match(mapPasswordResetError({ code: 'auth/invalid-action-code' }, 'en'), /expired or was already used/i);
+  assert.match(mapPasswordResetError({ code: 'auth/weak-password' }, 'en'), /too weak/i);
+  assert.match(mapPasswordResetError(new Error('unexpected'), 'en'), /try again/i);
+
+  // Arabic
+  assert.match(mapPasswordResetError({ code: 'auth/invalid-email' }, 'ar'), /بريد إلكتروني صحيح/);
+  assert.match(mapPasswordResetError({ code: 'auth/user-not-found' }, 'ar'), /لا يوجد حساب/);
+  assert.match(mapPasswordResetError({ code: 'auth/too-many-requests' }, 'ar'), /بضع دقائق/);
+  assert.match(mapPasswordResetError({ code: 'auth/network-request-failed' }, 'ar'), /الإنترنت/);
+  assert.match(mapPasswordResetError({ code: 'auth/operation-not-allowed' }, 'ar'), /غير مفعّلة/);
+  assert.match(mapPasswordResetError({ code: 'auth/expired-action-code' }, 'ar'), /انتهت صلاحية رابط/);
+  assert.match(mapPasswordResetError({ code: 'auth/weak-password' }, 'ar'), /ضعيفة جداً/);
+  assert.match(mapPasswordResetError(new Error('unexpected'), 'ar'), /تعذّر إرسال/);
+});
+
+test('mapFirebaseAuthError supports English and mapChangePasswordError translates Firebase and server codes', () => {
+  assert.match(mapFirebaseAuthError({ code: 'auth/popup-closed-by-user' }, 'en'), /popup was closed/i);
+  assert.match(mapFirebaseAuthError({ code: 'auth/network-request-failed' }, 'en'), /Network error/i);
+  assert.match(mapFirebaseAuthError(new Error('unknown'), 'en'), /Unable to sign in/i);
+
+  assert.match(mapChangePasswordError({ code: 'auth/wrong-password' }, 'en'), /current password is incorrect/i);
+  assert.match(mapChangePasswordError({ code: 'WRONG_CURRENT_PASSWORD' }, 'en'), /current password is incorrect/i);
+  assert.match(mapChangePasswordError({ code: 'auth/requires-recent-login' }, 'en'), /sign out and sign back in/i);
+  assert.match(mapChangePasswordError({ code: 'SAME_PASSWORD' }, 'en'), /different from your current/i);
+  assert.match(mapChangePasswordError({ code: 'auth/weak-password' }, 'en'), /too weak/i);
+
+  assert.match(mapChangePasswordError({ code: 'auth/wrong-password' }, 'ar'), /كلمة المرور الحالية غير صحيحة/);
+  assert.match(mapChangePasswordError({ code: 'auth/requires-recent-login' }, 'ar'), /تسجيل الخروج/);
+  assert.match(mapChangePasswordError({ code: 'SAME_PASSWORD' }, 'ar'), /تختلف عن كلمة المرور الحالية/);
+});
+

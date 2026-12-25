@@ -453,7 +453,8 @@ export function hasValidationErrors(errors: object): boolean {
  * ترجمة رموز أخطاء Firebase Auth إلى رسائل عربية واضحة
  * Map Firebase Auth error codes to clear, user-friendly Arabic error messages
  */
-export function mapFirebaseAuthError(error: unknown): string {
+export function mapFirebaseAuthError(error: unknown, lang: AuthLanguage = 'ar'): string {
+  const isAr = lang === 'ar';
   const code =
     typeof error === 'object' && error !== null && 'code' in error
       ? String((error as { code?: unknown }).code)
@@ -461,30 +462,238 @@ export function mapFirebaseAuthError(error: unknown): string {
 
   switch (code) {
     case 'auth/invalid-email':
-      return 'صيغة البريد الإلكتروني غير صحيحة.';
+      return isAr ? 'صيغة البريد الإلكتروني غير صحيحة.' : 'Please enter a valid email address.';
     case 'auth/user-disabled':
-      return 'تم تعطيل هذا الحساب. يرجى التواصل مع مسؤول المنصة.';
+      return isAr
+        ? 'تم تعطيل هذا الحساب. يرجى التواصل مع مسؤول المنصة.'
+        : 'This account has been disabled. Please contact your STEMate administrator.';
     case 'auth/user-not-found':
     case 'auth/wrong-password':
     case 'auth/invalid-credential':
-      return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+      return isAr
+        ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
+        : 'Incorrect email or password.';
     case 'auth/email-already-in-use':
-      return 'هذا البريد الإلكتروني مسجل بالفعل. جرّب تسجيل الدخول بدلاً من ذلك.';
+      return isAr
+        ? 'هذا البريد الإلكتروني مسجل بالفعل. جرّب تسجيل الدخول بدلاً من ذلك.'
+        : 'This email is already registered. Try signing in instead.';
     case 'auth/weak-password':
-      return 'كلمة المرور ضعيفة جداً. استخدم 8 أحرف على الأقل مع حروف كبيرة وصغيرة وأرقام ورمز خاص.';
+      return isAr
+        ? 'كلمة المرور ضعيفة جداً. استخدم 8 أحرف على الأقل مع حروف كبيرة وصغيرة وأرقام ورمز خاص.'
+        : 'Password is too weak. Use at least 8 characters with uppercase, lowercase, a number, and a symbol.';
     case 'auth/too-many-requests':
-      return 'تم تجاوز عدد المحاولات المسموح به مؤقتاً. انتظر قليلاً ثم أعد المحاولة.';
+      return isAr
+        ? 'تم تجاوز عدد المحاولات المسموح به مؤقتاً. انتظر قليلاً ثم أعد المحاولة.'
+        : 'Too many attempts. Please wait a few minutes and try again.';
     case 'auth/network-request-failed':
-      return 'تعذّر الاتصال بالخادم. تحقق من اتصالك بالإنترنت وأعد المحاولة.';
+      return isAr
+        ? 'تعذّر الاتصال بالخادم. تحقق من اتصالك بالإنترنت وأعد المحاولة.'
+        : 'Network error. Check your internet connection and try again.';
     case 'auth/popup-closed-by-user':
-      return 'تم إغلاق نافذة تسجيل الدخول بجوجل قبل إتمام العملية.';
+      return isAr
+        ? 'تم إغلاق نافذة تسجيل الدخول بجوجل قبل إتمام العملية.'
+        : 'Google sign-in popup was closed before completing sign-in.';
     case 'auth/popup-blocked':
-      return 'قام المتصفح بحظر النافذة المنبثقة. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.';
+      return isAr
+        ? 'قام المتصفح بحظر النافذة المنبثقة. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.'
+        : 'Your browser blocked the sign-in popup. Please allow popups and try again.';
     case 'auth/unauthorized-domain':
-      return 'تعذّر إتمام تسجيل الدخول من هذا الرابط حالياً.';
+      return isAr
+        ? 'تعذّر إتمام تسجيل الدخول من هذا الرابط حالياً.'
+        : 'Sign-in is not authorized from this domain right now.';
     case 'auth/operation-not-allowed':
-      return 'طريقة تسجيل الدخول هذه غير متاحة حالياً. يمكنك استخدام البريد وكلمة المرور أو حساب Google.';
+      return isAr
+        ? 'طريقة تسجيل الدخول هذه غير متاحة حالياً. يمكنك استخدام البريد وكلمة المرور أو حساب Google.'
+        : 'This sign-in method is currently unavailable. Please use Email & Password or Google.';
     default:
-      return 'تعذّر تسجيل الدخول. تأكد من صحة البيانات وأعد المحاولة.';
+      return isAr
+        ? 'تعذّر تسجيل الدخول. تأكد من صحة البيانات وأعد المحاولة.'
+        : 'Unable to sign in. Please check your details and try again.';
   }
 }
+
+export type AuthLanguage = 'en' | 'ar';
+
+/**
+ * Bilingual email validation tailored for the Forgot Password reset flow
+ */
+export function validatePasswordResetEmail(
+  rawEmail: string,
+  lang: AuthLanguage = 'en',
+): string | undefined {
+  const isAr = lang === 'ar';
+
+  if (!rawEmail || !rawEmail.trim()) {
+    return isAr ? 'يرجى إدخال بريدك الإلكتروني.' : 'Please enter your email address.';
+  }
+  if (/\s/.test(rawEmail)) {
+    return isAr
+      ? 'البريد الإلكتروني لا يجب أن يحتوي على مسافات.'
+      : 'Email address cannot contain spaces.';
+  }
+
+  const email = rawEmail.trim();
+  if (
+    email.length < BLUEPRINT_CONSTRAINTS.email.minLength ||
+    email.length > BLUEPRINT_CONSTRAINTS.email.maxLength
+  ) {
+    return isAr ? 'طول البريد الإلكتروني غير صالح.' : 'Please enter a valid email address.';
+  }
+
+  const atParts = email.split('@');
+  if (atParts.length !== 2) {
+    return isAr
+      ? 'أدخل بريداً إلكترونياً صحيحاً يحتوي على علامة @ (مثل: name@stem.edu.eg).'
+      : 'Enter a valid email address with @ (e.g., student@stem.edu.eg).';
+  }
+
+  const [localPart, domainPart] = atParts;
+  if (!localPart || localPart.length > 64 || localPart.includes('..')) {
+    return isAr
+      ? 'الجزء قبل علامة @ غير صالح.'
+      : 'The username before @ looks invalid.';
+  }
+
+  if (!domainPart || !domainPart.includes('.') || domainPart.includes('..')) {
+    return isAr
+      ? 'أضف نطاقاً صحيحاً للبريد الإلكتروني مثل .com أو .edu.eg.'
+      : 'Include a complete domain like .com or .edu.eg.';
+  }
+
+  if (!BLUEPRINT_CONSTRAINTS.email.pattern.test(email)) {
+    return isAr
+      ? 'صيغة البريد الإلكتروني غير صحيحة؛ تأكد من كتابته بشكل سليم.'
+      : 'This email format looks invalid. Double-check for typos.';
+  }
+
+  const lowerDomain = domainPart.toLowerCase();
+  if (isDisposableEmailDomain(lowerDomain)) {
+    return isAr
+      ? 'البريد الإلكتروني المؤقت غير مدعوم. استخدم بريدك الحقيقي.'
+      : 'Temporary email domains are not supported. Use your real email address.';
+  }
+
+  if (FAKE_PLACEHOLDER_DOMAINS.has(lowerDomain)) {
+    return isAr
+      ? 'يرجى إدخال بريد إلكتروني حقيقي وليس نطاقاً تجريبياً.'
+      : 'Please enter a real email address instead of a placeholder domain.';
+  }
+
+  const domainLabels = lowerDomain.split('.');
+  const primaryLabel = domainLabels[0] ?? '';
+  if (primaryLabel.length < 2 || /^\d+$/.test(primaryLabel)) {
+    return isAr
+      ? 'نطاق البريد الإلكتروني غير صالح؛ يرجى التحقق منه.'
+      : 'This email domain looks invalid. Please double-check it.';
+  }
+
+  return undefined;
+}
+
+/**
+ * Bilingual Firebase sendPasswordResetEmail error mapper (English + Arabic)
+ */
+export function mapPasswordResetError(error: unknown, lang: AuthLanguage = 'en'): string {
+  const isAr = lang === 'ar';
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code)
+      : '';
+
+  switch (code) {
+    case 'auth/invalid-email':
+      return isAr
+        ? 'يرجى إدخال بريد إلكتروني صحيح.'
+        : 'Please enter a valid email address.';
+    case 'auth/missing-email':
+      return isAr
+        ? 'يرجى إدخال بريدك الإلكتروني أولاً.'
+        : 'Please enter your email address first.';
+    case 'auth/user-not-found':
+      return isAr
+        ? 'لا يوجد حساب مسجل بهذا البريد الإلكتروني.'
+        : 'No account found with this email address.';
+    case 'auth/user-disabled':
+      return isAr
+        ? 'تم تعطيل هذا الحساب. يرجى التواصل مع مسؤول المنصة.'
+        : 'This account has been disabled. Please contact your STEMate administrator.';
+    case 'auth/too-many-requests':
+      return isAr
+        ? 'تم إرسال محاولات كثيرة. يرجى الانتظار بضع دقائق ثم المحاولة مجدداً.'
+        : 'Too many attempts. Please wait a few minutes and try again.';
+    case 'auth/network-request-failed':
+      return isAr
+        ? 'تعذّر الاتصال بالإنترنت. تحقق من الشبكة وأعد المحاولة.'
+        : 'Network error. Check your internet connection and try again.';
+    case 'auth/operation-not-allowed':
+      return isAr
+        ? 'إعادة تعيين كلمة المرور عبر البريد غير مفعّلة حالياً في إعدادات Firebase. يمكنك تسجيل الدخول بحساب Google.'
+        : 'Email password reset is not enabled yet in Firebase Authentication. You can still sign in with Google.';
+    case 'auth/expired-action-code':
+    case 'auth/invalid-action-code':
+      return isAr
+        ? 'انتهت صلاحية رابط إعادة التعيين أو تم استخدامه من قبل. اطلب رابطاً جديداً وافتح أحدث رسالة فقط.'
+        : 'This password reset link has expired or was already used. Request a fresh link and open only the newest email.';
+    case 'auth/weak-password':
+      return isAr
+        ? 'كلمة المرور ضعيفة جداً. استخدم 8 أحرف على الأقل مع حروف كبيرة وصغيرة وأرقام ورمز خاص.'
+        : 'Password is too weak. Use at least 8 characters with uppercase, lowercase, a number, and a symbol.';
+    case 'auth/unauthorized-continue-uri':
+    case 'auth/invalid-continue-uri':
+    case 'auth/missing-continue-uri':
+      return isAr
+        ? 'تعذّر إنشاء رابط إعادة التعيين حالياً. يرجى المحاولة مرة أخرى.'
+        : 'Could not prepare the password reset link right now. Please try again.';
+    default:
+      return isAr
+        ? 'تعذّر إرسال رابط إعادة تعيين كلمة المرور. يرجى المحاولة مرة أخرى.'
+        : 'Something went wrong while sending the reset link. Please try again.';
+  }
+}
+
+/**
+ * Bilingual error mapper for Profile Change Password (Firebase reauthenticateWithCredential/updatePassword & Server AuthStore)
+ */
+export function mapChangePasswordError(error: unknown, lang: AuthLanguage = 'en'): string {
+  const isAr = lang === 'ar';
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code)
+      : '';
+
+  switch (code) {
+    case 'auth/wrong-password':
+    case 'auth/invalid-credential':
+    case 'WRONG_CURRENT_PASSWORD':
+      return isAr
+        ? 'كلمة المرور الحالية غير صحيحة. يرجى التأكد وإعادة المحاولة.'
+        : 'Your current password is incorrect. Please check and try again.';
+    case 'auth/weak-password':
+    case 'WEAK_PASSWORD':
+      return isAr
+        ? 'كلمة المرور الجديدة ضعيفة جداً. استوفِ جميع شروط القوة الخمسة بالأسفل.'
+        : 'Your new password is too weak. Please meet all 5 strength requirements below.';
+    case 'SAME_PASSWORD':
+      return isAr
+        ? 'كلمة المرور الجديدة يجب أن تختلف عن كلمة المرور الحالية.'
+        : 'Your new password must be different from your current password.';
+    case 'auth/requires-recent-login':
+      return isAr
+        ? 'لأمان حسابك، يرجى تسجيل الخروج ثم تسجيل الدخول مجدداً قبل تغيير كلمة المرور.'
+        : 'For your security, please sign out and sign back in before changing your password.';
+    case 'auth/too-many-requests':
+      return isAr
+        ? 'تم تجاوز عدد المحاولات المسموح به. انتظر بضع دقائق ثم أعد المحاولة.'
+        : 'Too many attempts. Please wait a few minutes and try again.';
+    case 'auth/network-request-failed':
+      return isAr
+        ? 'تعذّر الاتصال بالإنترنت. تحقق من الشبكة وأعد المحاولة.'
+        : 'Network error. Check your internet connection and try again.';
+    default:
+      return isAr
+        ? 'تعذّر تحديث كلمة المرور حالياً. يرجى المحاولة مرة أخرى.'
+        : 'Could not update your password right now. Please try again.';
+  }
+}
+
+

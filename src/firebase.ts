@@ -1,71 +1,130 @@
 /**
  * ============================================================================
- * تهيئة Firebase Authentication و Cloud Firestore
- * Firebase Authentication & Cloud Firestore Initialization
+ * Firebase Authentication & Cloud Firestore Initialization (Hardened)
  * ============================================================================
- *
- * ملاحظات أمنية ومعمارية / Security & Architecture Notes:
- * 1. مفاتيح firebaseConfig هي مُعرِّفات عامة للواجهة الأمامية (Public Client Identifiers)
- *    وليس فيها أي كلمات مرور أو أسرار خادم. الحماية الفعلية تتم عبر Firebase Auth Tokens
- *    وقواعد الأمان (Firestore Security Rules).
- * 2. يتم حفظ جلسة المستخدم تلقائياً وبشكل آمن عبر browserLocalPersistence (IndexedDB)
- *    بواسطة Firebase SDK باستخدام رموز JWT موقّعة، دون تخزين كلمة المرور إطلاقاً.
+ * - Loads public Firebase web config from firebase-applet-config.json (never secrets)
+ * - Uses explicit `firestoreDatabaseId` (required for Enterprise named database)
+ * - Enables resilient offline multi-tab IndexedDB persistence cleanly
+ * - Runs startup `testConnection()` check + exports structured `handleFirestoreError`
  */
 
-import { initializeApp } from 'firebase/app';
+import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
   browserLocalPersistence,
   getAuth,
   GoogleAuthProvider,
   setPersistence,
 } from 'firebase/auth';
-import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import {
+  doc,
+  getDocFromServer,
+  getFirestore,
+  initializeFirestore,
+  memoryLocalCache,
+  persistentLocalCache,
+  persistentSingleTabManager,
+  type Firestore,
+} from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
-// 1. Initialize Firebase App / تهيئة تطبيق Firebase
-const app = initializeApp(firebaseConfig);
+// 1. Singleton Firebase App Initialization
+const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
-// 2. Initialize Firestore with explicit named database ID (CRITICAL)
-// تهيئة قاعدة بيانات Firestore باستخدام المعرّف المخصص للمشروع
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+// 2. Initialize Firestore with explicit named database ID + forced HTTPS long-polling
+//    (eliminates WebChannel hangs/drops behind proxies, iframes, and restrictive ISPs)
+//    + forced single-tab ownership (prevents IndexedDB lease deadlocks on preview reloads)
+function createFirestoreInstance(): Firestore {
+  try {
+    return initializeFirestore(
+      app,
+      {
+        experimentalForceLongPolling: true,
+        localCache: persistentLocalCache({
+          tabManager: persistentSingleTabManager({ forceOwnership: true }),
+        }),
+      },
+      firebaseConfig.firestoreDatabaseId,
+    );
+  } catch {
+    try {
+      // Fallback when IndexedDB is restricted (e.g. strict iframe/private browsing mode)
+      return initializeFirestore(
+        app,
+        {
+          experimentalForceLongPolling: true,
+          localCache: memoryLocalCache(),
+        },
+        firebaseConfig.firestoreDatabaseId,
+      );
+    } catch {
+      // Already initialized (e.g. module re-evaluation) — retrieve named instance safely
+      return getFirestore(app, firebaseConfig.firestoreDatabaseId);
+    }
+  }
+}
 
-// 3. Initialize Firebase Auth & enable reload-safe session persistence
-// تهيئة خدمة المصادقة وتفعيل حفظ الجلسة بأمان بعد إعادة تحميل الصفحة (Reload)
+export const db: Firestore = createFirestoreInstance();
+
+// 3. Initialize Firebase Auth with reload-safe persistence
 export const auth = getAuth(app);
 setPersistence(auth, browserLocalPersistence).catch((error) => {
-  console.error('Failed to configure Firebase Auth persistence:', error);
+  console.warn('Firebase Auth persistence fallback active:', error);
 });
 
-// 4. Configure Google Sign-In Provider / إعداد مزوّد تسجيل الدخول بجوجل
+// 4. Configure Google Sign-In Provider
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-// Export public project metadata for Setup Guide display (no secrets)
 export const FIREBASE_PROJECT_INFO = {
   projectId: firebaseConfig.projectId,
   authDomain: firebaseConfig.authDomain,
   firestoreDatabaseId: firebaseConfig.firestoreDatabaseId,
 } as const;
 
+function hasValidFirebaseConfig(): boolean {
+  return Boolean(
+    firebaseConfig.projectId &&
+      firebaseConfig.projectId !== 'remixed-project-id' &&
+      firebaseConfig.apiKey &&
+      firebaseConfig.firestoreDatabaseId,
+  );
+}
+
 /**
- * فحص الاتصال الأولي بقاعدة بيانات Firestore عند بدء التطبيق
- * Startup connectivity check against Firestore server
+ * Startup connectivity validation against Firestore server.
+ * Distinguishes real config problems from transient client network/proxy drops.
  */
 async function testConnection(): Promise<void> {
+  if (!hasValidFirebaseConfig()) {
+    console.error('Please check your Firebase configuration.');
+    return;
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return;
+  }
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
+      // Transient client network/firewall delay: retry once quietly, then continue offline-first
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        return;
+      }
+      try {
+        await getDocFromServer(doc(db, 'test', 'connection'));
+      } catch (retryError) {
+        if (retryError instanceof Error && retryError.message.includes('the client is offline')) {
+          console.warn(
+            'Firestore server temporarily unreachable from this network; running with local cache until connection resumes.',
+          );
+        }
+      }
     }
   }
 }
 void testConnection();
 
-/**
- * أنواع عمليات Firestore لأغراض التتبع ومعالجة أخطاء الصلاحيات
- * Firestore operation types for structured error diagnostics
- */
 export enum OperationType {
   CREATE = 'create',
   UPDATE = 'update',
@@ -93,8 +152,24 @@ export interface FirestoreErrorInfo {
 }
 
 /**
- * معالج أخطاء Firestore المنظّم (يلتقط أخطاء الصلاحيات ويُرفق سياق المصادقة)
- * Structured Firestore error handler capturing auth context & operation metadata
+ * Detect transient offline or network drop errors so callers can fall back gracefully.
+ */
+export function isTransientFirestoreError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const code = (error as { code?: string }).code ?? '';
+  const msg = error.message.toLowerCase();
+  return (
+    code === 'unavailable' ||
+    code === 'deadline-exceeded' ||
+    code === 'aborted' ||
+    msg.includes('client is offline') ||
+    msg.includes('unavailable') ||
+    msg.includes('network')
+  );
+}
+
+/**
+ * Structured Firestore error handler capturing auth context & operation metadata.
  */
 export function handleFirestoreError(
   error: unknown,
